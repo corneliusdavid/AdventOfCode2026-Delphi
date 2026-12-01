@@ -125,8 +125,36 @@ begin
 end;
 
 function TSolverDay01.Part2: string;
+var
+  BottomIDS: array[1..3] of Integer;
+  Counts: array[1..3] of Integer;
 begin
-  Result := inherited Part2;  // replace with the solution
+  InitNumberList;
+  try
+    LogNumberList;
+    if Nums.RecordCount < 3 then begin
+      Log('ERROR: list doesn''t have at least 3 IDs');
+      Exit;
+    end;
+
+    Nums.IndexName := 'ByCount';
+    Nums.First;
+    BottomIDS[1] := Nums.FieldByName('ID').AsInteger;
+    Counts[1] := Nums.FieldByName('Count').AsInteger;
+    Nums.Next;
+    BottomIDS[2] := Nums.FieldByName('ID').AsInteger;
+    Counts[2] := Nums.FieldByName('Count').AsInteger;
+    Nums.Next;
+    BottomIDS[3] := Nums.FieldByName('ID').AsInteger;
+    Counts[3] := Nums.FieldByName('Count').AsInteger;
+
+    Log('Bottom Three IDs: %d(%d), %d(%d), %d(%d)',
+         [BottomIDS[1], Counts[1], BottomIDS[2], Counts[2], BottomIDS[3], Counts[3]]);
+
+    Result := IntToStr(BottomIDS[1] * BottomIDS[2] * BottomIDS[3]);
+  finally
+    FreeNumberList;
+  end;
 end;
 
 end.
