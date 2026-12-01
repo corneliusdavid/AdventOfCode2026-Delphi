@@ -1,0 +1,248 @@
+object FrameDayBase: TFrameDayBase
+  Size.Width = 800.000000000000000000
+  Size.Height = 640.000000000000000000
+  Size.PlatformDefault = False
+  object recBack: TRectangle
+    Align = Contents
+    Fill.Color = xFF0F0F23
+    HitTest = False
+    Size.Width = 800.000000000000000000
+    Size.Height = 640.000000000000000000
+    Size.PlatformDefault = False
+    Stroke.Kind = None
+  end
+  object layHeader: TLayout
+    Align = Top
+    Padding.Left = 20.000000000000000000
+    Padding.Right = 20.000000000000000000
+    Size.Width = 800.000000000000000000
+    Size.Height = 64.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object txtTitle: TText
+      Align = Client
+      HitTest = False
+      Size.Width = 760.000000000000000000
+      Size.Height = 64.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'Day'
+      TextSettings.Font.Size = 24.000000000000000000
+      TextSettings.FontColor = xFF4CD964
+      TextSettings.HorzAlign = Leading
+    end
+  end
+  object layInput: TLayout
+    Align = Top
+    Padding.Left = 20.000000000000000000
+    Padding.Right = 20.000000000000000000
+    Position.Y = 64.000000000000000000
+    Size.Width = 800.000000000000000000
+    Size.Height = 36.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object txtInputCaption: TText
+      Align = Left
+      HitTest = False
+      Position.X = 20.000000000000000000
+      Size.Width = 124.000000000000000000
+      Size.Height = 36.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'Input'
+      TextSettings.Font.Size = 14.000000000000000000
+      TextSettings.FontColor = xFFCCCCCC
+      TextSettings.HorzAlign = Leading
+    end
+    object layInputButtons: TLayout
+      Align = Client
+      Size.Width = 636.000000000000000000
+      Size.Height = 36.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 1
+    end
+  end
+  object layPart1: TLayout
+    Align = Top
+    Padding.Left = 20.000000000000000000
+    Padding.Top = 6.000000000000000000
+    Padding.Right = 20.000000000000000000
+    Padding.Bottom = 6.000000000000000000
+    Position.Y = 100.000000000000000000
+    Size.Width = 800.000000000000000000
+    Size.Height = 46.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    object btnPart1: TRectangle
+      Align = Left
+      Fill.Color = xFF161630
+      Margins.Right = 16.000000000000000000
+      Position.X = 20.000000000000000000
+      Position.Y = 6.000000000000000000
+      Size.Width = 108.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF33335C
+      XRadius = 4.000000000000000000
+      YRadius = 4.000000000000000000
+      OnClick = btnPart1Click
+      object txtBtnPart1: TText
+        Align = Client
+        HitTest = False
+        Size.Width = 108.000000000000000000
+        Size.Height = 34.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Run Part 1'
+        TextSettings.Font.Size = 13.000000000000000000
+        TextSettings.FontColor = xFFCCCCCC
+      end
+    end
+    object txtTime1: TText
+      Align = Right
+      HitTest = False
+      Position.X = 680.000000000000000000
+      Position.Y = 6.000000000000000000
+      Size.Width = 100.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.Size = 13.000000000000000000
+      TextSettings.FontColor = xFF8484A0
+      TextSettings.HorzAlign = Trailing
+    end
+    object txtAnswer1: TText
+      Align = Client
+      HitTest = False
+      Size.Width = 536.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.Size = 16.000000000000000000
+      TextSettings.FontColor = xFFCCCCCC
+      TextSettings.HorzAlign = Leading
+    end
+  end
+  object layPart2: TLayout
+    Align = Top
+    Padding.Left = 20.000000000000000000
+    Padding.Top = 6.000000000000000000
+    Padding.Right = 20.000000000000000000
+    Padding.Bottom = 6.000000000000000000
+    Position.Y = 146.000000000000000000
+    Size.Width = 800.000000000000000000
+    Size.Height = 46.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 3
+    object btnPart2: TRectangle
+      Align = Left
+      Fill.Color = xFF161630
+      Margins.Right = 16.000000000000000000
+      Position.X = 20.000000000000000000
+      Position.Y = 6.000000000000000000
+      Size.Width = 108.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF33335C
+      XRadius = 4.000000000000000000
+      YRadius = 4.000000000000000000
+      OnClick = btnPart2Click
+      object txtBtnPart2: TText
+        Align = Client
+        HitTest = False
+        Size.Width = 108.000000000000000000
+        Size.Height = 34.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Run Part 2'
+        TextSettings.Font.Size = 13.000000000000000000
+        TextSettings.FontColor = xFFCCCCCC
+      end
+    end
+    object txtTime2: TText
+      Align = Right
+      HitTest = False
+      Position.X = 680.000000000000000000
+      Position.Y = 6.000000000000000000
+      Size.Width = 100.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.Size = 13.000000000000000000
+      TextSettings.FontColor = xFF8484A0
+      TextSettings.HorzAlign = Trailing
+    end
+    object txtAnswer2: TText
+      Align = Client
+      HitTest = False
+      Size.Width = 536.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.Size = 16.000000000000000000
+      TextSettings.FontColor = xFFCCCCCC
+      TextSettings.HorzAlign = Leading
+    end
+  end
+  object layStatus: TLayout
+    Align = Top
+    Padding.Left = 20.000000000000000000
+    Padding.Top = 6.000000000000000000
+    Padding.Right = 20.000000000000000000
+    Padding.Bottom = 6.000000000000000000
+    Position.Y = 192.000000000000000000
+    Size.Width = 800.000000000000000000
+    Size.Height = 42.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 4
+    object btnCancel: TRectangle
+      Align = Right
+      Fill.Color = xFF161630
+      Margins.Left = 16.000000000000000000
+      Position.X = 688.000000000000000000
+      Position.Y = 6.000000000000000000
+      Size.Width = 92.000000000000000000
+      Size.Height = 30.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF33335C
+      XRadius = 4.000000000000000000
+      YRadius = 4.000000000000000000
+      OnClick = btnCancelClick
+      object txtBtnCancel: TText
+        Align = Client
+        HitTest = False
+        Size.Width = 92.000000000000000000
+        Size.Height = 30.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Cancel'
+        TextSettings.Font.Size = 13.000000000000000000
+        TextSettings.FontColor = xFFCCCCCC
+      end
+    end
+    object txtStatus: TText
+      Align = Client
+      HitTest = False
+      Size.Width = 652.000000000000000000
+      Size.Height = 30.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.Size = 13.000000000000000000
+      TextSettings.FontColor = xFF8484A0
+      TextSettings.HorzAlign = Leading
+    end
+  end
+  object memLog: TMemo
+    Touch.InteractiveGestures = [Pan, LongTap, DoubleTap]
+    DataDetectorTypes = []
+    ReadOnly = True
+    Align = Client
+    Margins.Left = 20.000000000000000000
+    Margins.Top = 6.000000000000000000
+    Margins.Right = 20.000000000000000000
+    Margins.Bottom = 20.000000000000000000
+    Size.Width = 760.000000000000000000
+    Size.Height = 380.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 5
+    Viewport.Width = 756.000000000000000000
+    Viewport.Height = 376.000000000000000000
+  end
+  object tmrPoll: TTimer
+    Enabled = False
+    Interval = 100
+    OnTimer = tmrPollTimer
+    Left = 720
+    Top = 8
+  end
+end
