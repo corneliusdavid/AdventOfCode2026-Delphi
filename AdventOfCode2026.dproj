@@ -148,6 +148,7 @@
         <DCCReference Include="PuzzleInputs.pas"/>
         <DCCReference Include="Solvers\Solvers.Core.pas"/>
         <DCCReference Include="Solvers\Solvers.Runner.pas"/>
+        <DCCReference Include="Solvers\Solvers.Sql.pas"/>
         <DCCReference Include="Solvers\Solvers.Day01.pas"/>
         <DCCReference Include="Solvers\Solvers.Day02.pas"/>
         <DCCReference Include="Solvers\Solvers.Day03.pas"/>

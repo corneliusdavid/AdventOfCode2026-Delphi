@@ -8,6 +8,7 @@ uses
   PuzzleInputs in 'PuzzleInputs.pas',
   Solvers.Core in 'Solvers\Solvers.Core.pas',
   Solvers.Runner in 'Solvers\Solvers.Runner.pas',
+  Solvers.Sql in 'Solvers\Solvers.Sql.pas',
   Solvers.Day01 in 'Solvers\Solvers.Day01.pas',
   Solvers.Day02 in 'Solvers\Solvers.Day02.pas',
   Solvers.Day03 in 'Solvers\Solvers.Day03.pas',

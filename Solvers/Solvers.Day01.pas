@@ -3,10 +3,10 @@ unit Solvers.Day01;
 interface
 
 uses
-  Solvers.Core;
+  Solvers.Core, Solvers.Sql;
 
 type
-  TSolverDay01 = class(TSolver)
+  TSolverDay01 = class(TSqlSolver)
   protected
     function Part1: string; override;
     function Part2: string; override;
@@ -14,21 +14,15 @@ type
     class function Day: Integer; override;
     class function Title: string; override;
   private
-    procedure InitNumberList;
-    procedure LogNumberList;
-    procedure FreeNumberList;
+    procedure LoadNumbers;
+    procedure LogCounts;
+    function MultiplyThreeIDs(const ACountOrder, ACaption: string): string;
   end;
 
 implementation
 
 uses
-  System.SysUtils,
-  FireDAC.Stan.Intf, FireDAC.Stan.Option, FireDAC.Stan.Param, FireDAC.Stan.Error,
-  FireDAC.DatS, FireDAC.Phys.Intf, FireDAC.DApt.Intf, Data.DB, FireDAC.Comp.DataSet,
-  FireDAC.Comp.Client;
-
-var
-  Nums: TFDMemTable;
+  System.SysUtils, Data.DB;
 
 class function TSolverDay01.Day: Integer;
 begin
@@ -37,124 +31,69 @@ end;
 
 class function TSolverDay01.Title: string;
 begin
-  Result := 'Contraptions, Gizmos, and Apparatuses';  // the puzzle's name, once it is known
+  Result := 'Contraptions, Gizmos, and Apparatuses';
 end;
 
-procedure TSolverDay01.FreeNumberList;
+{ One row per input line; SQL does the counting. }
+procedure TSolverDay01.LoadNumbers;
 begin
-  Nums.Close;
-  Nums.Free;
+  var Nums := AddTable('Nums',
+    procedure(Defs: TFieldDefs)
+    begin
+      Defs.Add('ID', ftInteger);
+    end);
+  for var Line in Lines do
+    Nums.AppendRecord([Line.Trim.ToInteger]);
+
+  var Unique: Integer := QueryValue('select count(distinct ID) from Nums', []);
+  Log('Number of unique numbers: %d out of %d lines', [Unique, Length(Lines)]);
 end;
 
-procedure TSolverDay01.InitNumberList;
-var
-  count: Integer;
+procedure TSolverDay01.LogCounts;
 begin
-  Nums := TFDMemTable.Create(nil);
-  Nums.FieldDefs.Add('ID', ftString, 4, True);
-  Nums.FieldDefs.Add('Count', ftInteger);
-  with Nums.Indexes.Add do begin
-    Name := 'ByID';
-    Fields := 'ID';
-    Active := True;
-  end;
-  with Nums.Indexes.Add do begin
-    Name := 'ByCount';
-    Fields := 'Count';
-    Active := True;
-  end;
-  Nums.Open;
-
-  Nums.IndexName := 'ByID';
-  for var i := 0 to Length(Lines) - 1 do begin
-    if Nums.FindKey([Lines[i]]) then begin
-      Nums.Edit;
-      Nums.FieldByName('Count').AsInteger := Nums.FieldByName('Count').AsInteger + 1;
-      Nums.Post;
-      Log('Another %s found', [Lines[i]]);
-    end else begin
-      Nums.InsertRecord([Lines[i], 1]);
-      Log('Found first %s', [Lines[i]]);
-    end;
-  end;
-
-  Log('Number of unique numbers: %d out of %d lines', [Nums.RecordCount, Length(Lines)]);
+  Query('select ID, count(*) as Cnt from Nums group by ID order by ID',
+    procedure(F: TFields)
+    begin
+      Log('Found %d instances of %d', [F.FieldByName('Cnt').AsInteger,
+                                       F.FieldByName('ID').AsInteger]);
+    end);
 end;
 
-procedure TSolverDay01.LogNumberList;
+{ The product of the three IDs found most often (ACountOrder = 'desc') or least often
+  ('asc'). Equal counts are ordered by ID, so the choice is always the same. }
+function TSolverDay01.MultiplyThreeIDs(const ACountOrder, ACaption: string): string;
 begin
-  Nums.First;
-  while not Nums.Eof do begin
-    Log('Found %d instances of %s', [Nums.FieldByName('Count').AsInteger,
-                                     Nums.FieldByName('ID').AsString]);
-    Nums.Next;
-  end;
+  var Product: Int64 := 1;
+  var Found := 0;
+  var Summary := '';
+  Query('select ID, count(*) as Cnt from Nums group by ID order by Cnt ' + ACountOrder +
+        ', ID limit 3',
+    procedure(F: TFields)
+    begin
+      Inc(Found);
+      Product := Product * F.FieldByName('ID').AsInteger;
+      Summary := Summary + Format(' %d(%d)', [F.FieldByName('ID').AsInteger,
+                                              F.FieldByName('Cnt').AsInteger]);
+    end);
+  if Found < 3 then
+    raise Exception.Create('The list doesn''t have at least 3 IDs');
+
+  Log('%s Three IDs:%s', [ACaption, Summary]);
+  Result := Product.ToString;
 end;
 
 function TSolverDay01.Part1: string;
-var
-  TopIDS: array[1..3] of Integer;
-  Counts: array[1..3] of Integer;
 begin
-  InitNumberList;
-  try
-    LogNumberList;
-    if Nums.RecordCount < 3 then begin
-      Log('ERROR: list doesn''t have at least 3 IDs');
-      Exit;
-    end;
-
-    Nums.IndexName := 'ByCount';
-    Nums.Last;
-    TopIDs[1] := Nums.FieldByName('ID').AsInteger;
-    Counts[1] := Nums.FieldByName('Count').AsInteger;
-    Nums.Prior;
-    TopIDs[2] := Nums.FieldByName('ID').AsInteger;
-    Counts[2] := Nums.FieldByName('Count').AsInteger;
-    Nums.Prior;
-    TopIDs[3] := Nums.FieldByName('ID').AsInteger;
-    Counts[3] := Nums.FieldByName('Count').AsInteger;
-
-    Log('Top Three IDs: %d(%d), %d(%d), %d(%d)',
-         [TopIDs[1], Counts[1], TopIDs[2], Counts[2], TopIDs[3], Counts[3]]);
-
-    Result := IntToStr(TopIDs[1] * TopIDs[2] * TopIDs[3]);
-  finally
-    FreeNumberList;
-  end;
+  LoadNumbers;
+  LogCounts;
+  Result := MultiplyThreeIDs('desc', 'Top');
 end;
 
 function TSolverDay01.Part2: string;
-var
-  BottomIDS: array[1..3] of Integer;
-  Counts: array[1..3] of Integer;
 begin
-  InitNumberList;
-  try
-    LogNumberList;
-    if Nums.RecordCount < 3 then begin
-      Log('ERROR: list doesn''t have at least 3 IDs');
-      Exit;
-    end;
-
-    Nums.IndexName := 'ByCount';
-    Nums.First;
-    BottomIDS[1] := Nums.FieldByName('ID').AsInteger;
-    Counts[1] := Nums.FieldByName('Count').AsInteger;
-    Nums.Next;
-    BottomIDS[2] := Nums.FieldByName('ID').AsInteger;
-    Counts[2] := Nums.FieldByName('Count').AsInteger;
-    Nums.Next;
-    BottomIDS[3] := Nums.FieldByName('ID').AsInteger;
-    Counts[3] := Nums.FieldByName('Count').AsInteger;
-
-    Log('Bottom Three IDs: %d(%d), %d(%d), %d(%d)',
-         [BottomIDS[1], Counts[1], BottomIDS[2], Counts[2], BottomIDS[3], Counts[3]]);
-
-    Result := IntToStr(BottomIDS[1] * BottomIDS[2] * BottomIDS[3]);
-  finally
-    FreeNumberList;
-  end;
+  LoadNumbers;
+  LogCounts;
+  Result := MultiplyThreeIDs('asc', 'Bottom');
 end;
 
 end.
