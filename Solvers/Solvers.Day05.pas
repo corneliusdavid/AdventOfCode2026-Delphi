@@ -17,6 +17,7 @@ type
   private
     Buttons: array of string;
     UniqueNums: TStringList;
+    NumList: TStringList;
     TotalUniqueNums: Integer;
     function AddUniqueNums(const CurrValue: Integer): Boolean;
     function AppendDigit(const NewDigit: string; const CurrStr: string): string;
@@ -28,12 +29,13 @@ type
     function ParseNextButton(const CurrStr: string; var CurrPos: Integer): string;
     procedure ReadButtons;
     function PushButton(const Button: string; const CurrValue: Integer): Integer;
+    procedure PushSequence(const MaxPresses: Integer);
   end;
 
 implementation
 
 uses
-  System.SysUtils, StrUtils;
+  System.SysUtils, System.Generics.Collections, StrUtils;
 
 class function TSolverDay05.Day: Integer;
 begin
@@ -52,6 +54,7 @@ begin
   if UniqueNums.IndexOf(CurrValue.ToString) = -1 then begin
     UniqueNums.Add(CurrValue.ToString);
     TotalUniqueNums := TotalUniqueNums + CurrValue;
+    NumList.Add(Format('%04d', [CurrValue]));
     Result := True;
   end;
 end;
@@ -172,21 +175,80 @@ function TSolverDay05.PushButton(const Button: string; const CurrValue: Integer)
   oct: convert to octal
   bksp: removes right-most digits, or leave at 0
 }
+var
+  tmp: string;
 begin
   if Button.Length = 1 then
-    Result := AppendDigit(Button, CurrValue.ToString).ToInteger
+    tmp := AppendDigit(Button, CurrValue.ToString)
   else if Button[1] = '*' then
-    Result := MultiplyDigit(RightStr(Button, Button.Length-1), CurrValue)
+    tmp := MultiplyDigit(RightStr(Button, Button.Length-1), CurrValue).ToString
   else if Button[1] = '/' then
-    Result := DivideDigit(RightStr(Button, Button.Length-1), CurrValue)
+    tmp := DivideDigit(RightStr(Button, Button.Length-1), CurrValue).ToString
   else if Pos('->', Button) > 0 then
-    Result := ReplaceDigits(Button[1], Button[4], CurrValue.ToString).ToInteger
+    tmp := ReplaceDigits(Button[1], Button[4], CurrValue.ToString)
   else if LowerCase(Button) = 'oct' then
-    Result := ToOctal(CurrValue.ToString).ToInteger
+    tmp := ToOctal(CurrValue.ToString)
   else if LowerCase(Button) = 'bksp' then
-    Result := DelLastDigit(CurrValue.ToString).ToInteger
+    tmp := DelLastDigit(CurrValue.ToString)
   else
-    Result := CurrValue;
+    tmp := '     ';
+
+  Result := if tmp.Length > 4 then CurrValue else tmp.ToInteger;
+end;
+
+procedure TSolverDay05.PushSequence(const MaxPresses: Integer);
+{ Instead of trying every sequence of button presses (9 buttons ^ 9 presses = 387 million),
+  track only the set of distinct values reachable after each press. Only the current value
+  matters, so two sequences that land on the same value would produce identical results
+  from then on.
+
+  A value only needs exploring the first time it's reached: if it shows up again on a
+  later press, it has fewer presses left, so everything it could reach is already covered.
+
+  PushButton caps values at 4 digits, so there are at most 10,000 possible values. }
+const
+  MaxValue = 9999;
+var
+  Seen: array[0..MaxValue] of Boolean;
+  Paths: array[0..MaxValue] of string;   // first button sequence found for each value (for logging)
+  Current, Next, Tmp: TList<Integer>;
+begin
+  FillChar(Seen, SizeOf(Seen), 0);
+
+  Current := TList<Integer>.Create;
+  Next := TList<Integer>.Create;
+  try
+    Current.Add(0);   // start at 0, no buttons pushed
+    Paths[0] := EmptyStr;
+
+    for var Press := 1 to MaxPresses do begin
+      Next.Clear;
+
+      for var v in Current do
+        for var b := 0 to Length(Buttons) - 1 do begin
+          var NewValue := PushButton(Buttons[b], v);
+          if not Seen[NewValue] then begin
+            Seen[NewValue] := True;
+            Paths[NewValue] := Paths[v] + '[' + Buttons[b] + ']';
+            AddUniqueNums(NewValue);
+            Log('%5d: %s', [NewValue, Paths[NewValue]]);
+            Next.Add(NewValue);
+          end;
+        end;
+
+      Log('After press %d: %d new values', [Press, Next.Count]);
+      if Next.Count = 0 then
+        Break;   // nothing new reachable; more presses won't help
+
+      // the newly reached values become the starting points for the next press
+      Tmp := Current;
+      Current := Next;
+      Next := Tmp;
+    end;
+  finally
+    Next.Free;
+    Current.Free;
+  end;
 end;
 
 function TSolverDay05.Part1: string;
@@ -194,8 +256,10 @@ var
   CurrValue: Integer;
 begin
   ReadButtons;
-
+  TotalUniqueNums := 0;
   UniqueNums := TStringList.Create;
+  NumList := TStringList.Create;
+  NumList.Sorted := True;
   try
     for var b1 := 0 to Length(Buttons) - 1 do begin
       for var b2 := 0 to Length(Buttons) - 1 do begin
@@ -214,8 +278,12 @@ begin
         end;
       end;
     end;
+
+    for var i := 0 to NumList.Count - 1 do
+      Log('%s', [NumList[i]]);
   finally
     UniqueNums.Free;
+    NumList.Free;
   end;
 
   Result := TotalUniqueNums.ToString;
@@ -223,7 +291,21 @@ end;
 
 function TSolverDay05.Part2: string;
 begin
-  Result := inherited Part2;  // replace with the solution
+  ReadButtons;
+  TotalUniqueNums := 0;
+  UniqueNums := TStringList.Create;
+  NumList := TStringList.Create;
+  NumList.Sorted := True;
+  try
+    PushSequence(MaxInt);   // keep pressing until no new values are reachable
+    for var i := 0 to NumList.Count - 1 do
+      Log('%s', [NumList[i]]);
+  finally
+    UniqueNums.Free;
+    NumList.Free;
+  end;
+
+  Result := TotalUniqueNums.ToString;
 end;
 
 end.
