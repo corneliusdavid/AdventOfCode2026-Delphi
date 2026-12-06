@@ -3,6 +3,7 @@ unit Solvers.Day05;
 interface
 
 uses
+  System.Classes,
   Solvers.Core;
 
 type
@@ -15,14 +16,18 @@ type
     class function Title: string; override;
   private
     Buttons: array of string;
-    function AppendDigit(const NewDigit: Char; const CurrStr: string): string;
-    function MultiplyDigit(const NewDigit: Char; const CurrStr: string): string;
-    function DivideDigit(const NewDigit: Char; const CurrStr: string): string;
-    function ReplaceDigits(const OldDigit, NewDigit: Char; const CurrStr: string): string;
+    UniqueNums: TStringList;
+    TotalUniqueNums: Integer;
+    function AddUniqueNums(const CurrValue: Integer): Boolean;
+    function AppendDigit(const NewDigit: string; const CurrStr: string): string;
+    function MultiplyDigit(const NewDigit: string; const CurrNum: Integer): Integer;
+    function DivideDigit(const NewDigit: string; const CurrNum: Integer): Integer;
+    function ReplaceDigits(const OldDigit, NewDigit: string; const CurrStr: string): string;
     function ToOctal(const CurrStr: string): string;
     function DelLastDigit(const CurrStr: string): string;
     function ParseNextButton(const CurrStr: string; var CurrPos: Integer): string;
     procedure ReadButtons;
+    function PushButton(const Button: string; const CurrValue: Integer): Integer;
   end;
 
 implementation
@@ -40,7 +45,18 @@ begin
   Result := 'Fancy Microwave';
 end;
 
-function TSolverDay05.AppendDigit(const NewDigit: Char; const CurrStr: string): string;
+function TSolverDay05.AddUniqueNums(const CurrValue: Integer): Boolean;
+{ returns true if unique and added to total }
+begin
+  Result := False;
+  if UniqueNums.IndexOf(CurrValue.ToString) = -1 then begin
+    UniqueNums.Add(CurrValue.ToString);
+    TotalUniqueNums := TotalUniqueNums + CurrValue;
+    Result := True;
+  end;
+end;
+
+function TSolverDay05.AppendDigit(const NewDigit: string; const CurrStr: string): string;
 begin
   if CurrStr = '0' then
     Result := NewDigit
@@ -56,24 +72,19 @@ begin
     Result := LeftStr(CurrStr, CurrStr.Length - 1);
 end;
 
-function TSolverDay05.DivideDigit(const NewDigit: Char; const CurrStr: string): string;
+function TSolverDay05.DivideDigit(const NewDigit: string; const CurrNum: Integer): Integer;
 var
   x: Integer;
 begin
-  if TryStrToInt(CurrStr, x) then
-    Result := IntToStr(x div StrToInt(NewDigit))
+  if TryStrToInt(NewDigit, x) and (x > 0) then
+    Result := CurrNum div x
   else
-    Result := '0';
+    Result := CurrNum;
 end;
 
-function TSolverDay05.MultiplyDigit(const NewDigit: Char; const CurrStr: string): string;
-var
-  x: Integer;
+function TSolverDay05.MultiplyDigit(const NewDigit: string; const CurrNum: Integer): Integer;
 begin
-  if TryStrToInt(CurrStr, x) then
-    Result := IntToStr(x * StrToInt(NewDigit))
-  else
-    Result := '0';
+  Result := CurrNum * StrToInt(NewDigit)
 end;
 
 function TSolverDay05.ToOctal(const CurrStr: string): string;
@@ -99,13 +110,14 @@ begin
     Result := '0';
 end;
 
-{  #: append if not 0, else replace
-  *#: multiply
-  /#: divide (integer)
-  #->#: replace individual digits, or 0
-  oct: convert to octal
-  bksp: removes right-most digits, or leave at 0
-}
+function TSolverDay05.ReplaceDigits(const OldDigit, NewDigit: string; const CurrStr: string): string;
+begin
+  Result := CurrStr;
+  for var c := 1 to CurrStr.Length do
+    if CurrStr[c] = OldDigit then
+      Result[c] := NewDigit[1];
+end;
+
 function TSolverDay05.ParseNextButton(const CurrStr: string; var CurrPos: Integer): string;
 { starting at the CurrPos position in CurrStr, get the instruction/digits between
   the brackets [] and move CurrPos to the position after that }
@@ -152,24 +164,66 @@ begin
   until BtnPos >= Length(Trim(Lines[0]));
 end;
 
+function TSolverDay05.PushButton(const Button: string; const CurrValue: Integer): Integer;
+{  #: append if not 0, else replace
+  *#: multiply
+  /#: divide (integer)
+  #->#: replace individual digits, or 0
+  oct: convert to octal
+  bksp: removes right-most digits, or leave at 0
+}
+begin
+  if Button.Length = 1 then
+    Result := AppendDigit(Button, CurrValue.ToString).ToInteger
+  else if Button[1] = '*' then
+    Result := MultiplyDigit(RightStr(Button, Button.Length-1), CurrValue)
+  else if Button[1] = '/' then
+    Result := DivideDigit(RightStr(Button, Button.Length-1), CurrValue)
+  else if Pos('->', Button) > 0 then
+    Result := ReplaceDigits(Button[1], Button[4], CurrValue.ToString).ToInteger
+  else if LowerCase(Button) = 'oct' then
+    Result := ToOctal(CurrValue.ToString).ToInteger
+  else if LowerCase(Button) = 'bksp' then
+    Result := DelLastDigit(CurrValue.ToString).ToInteger
+  else
+    Result := CurrValue;
+end;
+
 function TSolverDay05.Part1: string;
 var
   CurrValue: Integer;
 begin
   ReadButtons;
-  CurrValue := 0;
 
-  Result := 'not finished';
+  UniqueNums := TStringList.Create;
+  try
+    for var b1 := 0 to Length(Buttons) - 1 do begin
+      for var b2 := 0 to Length(Buttons) - 1 do begin
+        for var b3 := 0 to Length(Buttons) - 1 do begin
+          CurrValue := PushButton(Buttons[b1], 0);
+          if AddUniqueNums(CurrValue) then
+            Log('%5d: [%s]', [CurrValue, Buttons[b1]]);
+
+          CurrValue := PushButton(Buttons[b2], CurrValue);
+          if AddUniqueNums(CurrValue) then
+            Log('%5d: [%s][%s]', [CurrValue, Buttons[b1], Buttons[b2]]);
+
+          CurrValue := PushButton(Buttons[b3], CurrValue);
+          if AddUniqueNums(CurrValue) then
+            Log('%5d: [%s][%s][%s]', [CurrValue, Buttons[b1], Buttons[b2], Buttons[b3]]);
+        end;
+      end;
+    end;
+  finally
+    UniqueNums.Free;
+  end;
+
+  Result := TotalUniqueNums.ToString;
 end;
 
 function TSolverDay05.Part2: string;
 begin
   Result := inherited Part2;  // replace with the solution
-end;
-
-function TSolverDay05.ReplaceDigits(const OldDigit, NewDigit: Char; const CurrStr: string): string;
-begin
-
 end;
 
 end.
