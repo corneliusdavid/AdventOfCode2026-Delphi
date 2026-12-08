@@ -16,26 +16,40 @@ object FrameDayBase: TFrameDayBase
     Padding.Left = 20.000000000000000000
     Padding.Right = 20.000000000000000000
     Size.Width = 800.000000000000000000
-    Size.Height = 64.000000000000000000
+    Size.Height = 92.000000000000000000
     Size.PlatformDefault = False
     TabOrder = 0
     object txtTitle: TText
       Align = Client
       HitTest = False
       Size.Width = 760.000000000000000000
-      Size.Height = 64.000000000000000000
+      Size.Height = 56.000000000000000000
       Size.PlatformDefault = False
       Text = 'Day'
       TextSettings.Font.Size = 24.000000000000000000
       TextSettings.FontColor = xFF4CD964
       TextSettings.HorzAlign = Leading
     end
+    object txtSubTitle: TText
+      Align = Bottom
+      HitTest = False
+      Position.X = 20.000000000000000000
+      Position.Y = 56.000000000000000000
+      Size.Width = 760.000000000000000000
+      Size.Height = 36.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.Size = 18.000000000000000000
+      TextSettings.Font.StyleExt = {00040000000200000004000000}
+      TextSettings.FontColor = xFF4CD964
+      TextSettings.HorzAlign = Leading
+      TextSettings.VertAlign = Leading
+    end
   end
   object layInput: TLayout
     Align = Top
     Padding.Left = 20.000000000000000000
     Padding.Right = 20.000000000000000000
-    Position.Y = 64.000000000000000000
+    Position.Y = 92.000000000000000000
     Size.Width = 800.000000000000000000
     Size.Height = 36.000000000000000000
     Size.PlatformDefault = False
@@ -66,7 +80,7 @@ object FrameDayBase: TFrameDayBase
     Padding.Top = 6.000000000000000000
     Padding.Right = 20.000000000000000000
     Padding.Bottom = 6.000000000000000000
-    Position.Y = 100.000000000000000000
+    Position.Y = 128.000000000000000000
     Size.Width = 800.000000000000000000
     Size.Height = 46.000000000000000000
     Size.PlatformDefault = False
@@ -124,7 +138,7 @@ object FrameDayBase: TFrameDayBase
     Padding.Top = 6.000000000000000000
     Padding.Right = 20.000000000000000000
     Padding.Bottom = 6.000000000000000000
-    Position.Y = 146.000000000000000000
+    Position.Y = 174.000000000000000000
     Size.Width = 800.000000000000000000
     Size.Height = 46.000000000000000000
     Size.PlatformDefault = False
@@ -182,7 +196,7 @@ object FrameDayBase: TFrameDayBase
     Padding.Top = 6.000000000000000000
     Padding.Right = 20.000000000000000000
     Padding.Bottom = 6.000000000000000000
-    Position.Y = 192.000000000000000000
+    Position.Y = 220.000000000000000000
     Size.Width = 800.000000000000000000
     Size.Height = 42.000000000000000000
     Size.PlatformDefault = False
@@ -232,11 +246,11 @@ object FrameDayBase: TFrameDayBase
     Margins.Right = 20.000000000000000000
     Margins.Bottom = 20.000000000000000000
     Size.Width = 760.000000000000000000
-    Size.Height = 380.000000000000000000
+    Size.Height = 352.000000000000000000
     Size.PlatformDefault = False
     TabOrder = 5
     Viewport.Width = 756.000000000000000000
-    Viewport.Height = 376.000000000000000000
+    Viewport.Height = 348.000000000000000000
   end
   object tmrPoll: TTimer
     Enabled = False

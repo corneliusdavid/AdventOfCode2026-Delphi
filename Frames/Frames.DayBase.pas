@@ -35,6 +35,7 @@ type
     txtStatus: TText;
     memLog: TMemo;
     tmrPoll: TTimer;
+    txtSubTitle: TText;
     procedure btnPart1Click(Sender: TObject);
     procedure btnPart2Click(Sender: TObject);
     procedure btnCancelClick(Sender: TObject);
@@ -58,6 +59,8 @@ type
     class function SolverClass: TSolverClass; virtual;
     /// 'Day 1', or 'Day 1: Its Title' once the solver has a title.
     class function DayCaption: string;
+    /// 'Sub-title or blank if none provided
+    class function DaySubTitle: string;
     /// Called each time the day is selected: picks up new or removed input files.
     procedure RefreshInputs;
     procedure CancelRun;
@@ -83,8 +86,10 @@ begin
   StyleMemo(memLog);
   txtAnswer1.TextSettings.Font.Family := MonoFont;
   txtAnswer2.TextSettings.Font.Family := MonoFont;
-  if SolverClass <> nil then
+  if SolverClass <> nil then begin
     txtTitle.Text := DayCaption;
+    txtSubTitle.Text := DaySubTitle;
+  end;
   UpdateButtons;
 end;
 
@@ -99,6 +104,11 @@ begin
   Result := 'Day ' + SolverClass.Day.ToString;
   if SolverClass.Title <> '' then
     Result := Result + ': ' + SolverClass.Title;
+end;
+
+class function TFrameDayBase.DaySubTitle: string;
+begin
+  Result := SolverClass.Description;
 end;
 
 procedure TFrameDayBase.ClearInputButtons;

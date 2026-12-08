@@ -14,6 +14,7 @@ type
   public
     class function Day: Integer; override;
     class function Title: string; override;
+    class function Description: string; override;
   private
     Buttons: array of string;
     UniqueNums: TStringList;
@@ -44,7 +45,12 @@ end;
 
 class function TSolverDay05.Title: string;
 begin
-  Result := 'Fancy Microwave';
+  Result := 'Rhythmic Factory';
+end;
+
+class function TSolverDay05.Description: string;
+begin
+  Result := 'Fancy Microwave Buttons';
 end;
 
 function TSolverDay05.AddUniqueNums(const CurrValue: Integer): Boolean;

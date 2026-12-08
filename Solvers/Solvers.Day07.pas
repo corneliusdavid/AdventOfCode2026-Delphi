@@ -13,9 +13,13 @@ type
   public
     class function Day: Integer; override;
     class function Title: string; override;
+    class function Description: string; override;
   end;
 
 implementation
+
+uses
+  System.SysUtils;
 
 class function TSolverDay07.Day: Integer;
 begin
@@ -24,7 +28,12 @@ end;
 
 class function TSolverDay07.Title: string;
 begin
-  Result := '';  // the puzzle's name, once it is known
+  Result := 'Lava Flows';
+end;
+
+class function TSolverDay07.Description: string;
+begin
+  Result := EmptyStr;
 end;
 
 function TSolverDay07.Part1: string;

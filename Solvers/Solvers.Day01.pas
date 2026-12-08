@@ -13,6 +13,7 @@ type
   public
     class function Day: Integer; override;
     class function Title: string; override;
+    class function Description: string; override;
   private
     procedure LoadNumbers;
     procedure LogCounts;
@@ -30,6 +31,11 @@ begin
 end;
 
 class function TSolverDay01.Title: string;
+begin
+  Result := 'Dusty Shed';
+end;
+
+class function TSolverDay01.Description: string;
 begin
   Result := 'Contraptions, Gizmos, and Apparatuses';
 end;

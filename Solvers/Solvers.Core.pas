@@ -36,6 +36,7 @@ type
     class function Day: Integer; virtual; abstract;
     /// The puzzle's name; blank until it is known.
     class function Title: string; virtual;
+    class function Description: string; virtual;
     function Solve(const APart: TPuzzlePart): string;
   end;
 
@@ -56,9 +57,14 @@ begin
   FLines := FText.Split([#10]);
 end;
 
+class function TSolver.Description: string;
+begin
+  Result := EmptyStr;
+end;
+
 class function TSolver.Title: string;
 begin
-  Result := '';
+  Result := EmptyStr;
 end;
 
 function TSolver.Part1: string;

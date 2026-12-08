@@ -14,6 +14,7 @@ type
   public
     class function Day: Integer; override;
     class function Title: string; override;
+    class function Description: string; override;
   private
     FWayPoints: TStringList;
     procedure InitWayPoints;
@@ -33,10 +34,15 @@ begin
   Result := 2;
 end;
 
+class function TSolverDay02.Description: string;
+begin
+  Result := 'Waypoints';
+end;
+
 class function TSolverDay02.Title: string;
 
 begin
-  Result := 'Waypoints';
+  Result := 'Fulminating Farmland';
 end;
 
 procedure TSolverDay02.InitWayPoints;

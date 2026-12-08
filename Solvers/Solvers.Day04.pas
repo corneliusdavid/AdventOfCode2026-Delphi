@@ -13,6 +13,7 @@ type
   public
     class function Day: Integer; override;
     class function Title: string; override;
+    class function Description: string; override;
   end;
 
 implementation
@@ -24,7 +25,12 @@ end;
 
 class function TSolverDay04.Title: string;
 begin
-  Result := '';  // the puzzle's name, once it is known
+  Result := 'Perilous Pier';
+end;
+
+class function TSolverDay04.Description: string;
+begin
+  Result := 'Shortest Barcode Instructions';
 end;
 
 function TSolverDay04.Part1: string;

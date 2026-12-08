@@ -13,6 +13,7 @@ type
   public
     class function Day: Integer; override;
     class function Title: string; override;
+    class function Description: string; override;
   end;
 
 implementation
@@ -24,7 +25,12 @@ end;
 
 class function TSolverDay06.Title: string;
 begin
-  Result := '';  // the puzzle's name, once it is known
+  Result := 'Obscured Airfield';
+end;
+
+class function TSolverDay06.Description: string;
+begin
+  Result := 'Control Tower Line-of-sight';
 end;
 
 function TSolverDay06.Part1: string;

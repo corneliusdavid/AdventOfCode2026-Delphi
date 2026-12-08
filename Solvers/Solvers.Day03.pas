@@ -13,6 +13,7 @@ type
   public
     class function Day: Integer; override;
     class function Title: string; override;
+    class function Description: string; override;
   private
     function IsSquare(const x, y, size: Integer): Boolean;
     function NumTiltedSquares(const x, y, size: Integer): Integer;
@@ -30,7 +31,12 @@ end;
 
 class function TSolverDay03.Title: string;
 begin
-  Result := 'Tree Squares';  // the puzzle's name, once it is known
+  Result := 'Foggy Forest';
+end;
+
+class function TSolverDay03.Description: string;
+begin
+  Result := 'Tree Squares';
 end;
 
 function TSolverDay03.IsSquare(const x, y, size: Integer): Boolean;
