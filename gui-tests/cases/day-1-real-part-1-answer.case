@@ -1,0 +1,15 @@
+# case: day-1-real-part-1-answer
+# Day 1 with the real puzzle input (inputs\input01.txt): Run Part 1 must show the accepted answer,
+# 43117448. During December 2026 the app opens on today's day, so the case opens Day 1 first.
+# inputs\ is git-ignored (personal puzzle data): the lane gets it from this working folder, so a run
+# from a fresh clone, without the file, fails here rather than proving anything.
+# btnInputReal and btnPart1 are names every day page has; a click finds Day 1's by its point once
+# layDay01 is the visible page. The labels are read by the per-day names TfrmMain.ShowDay gives them.
+window frmMain
+click frmMain btnDay01
+assert control frmMain.layDay01.visible == true
+click frmMain btnInputReal
+assert control frmMain.txtStatusDay01.text == "input01.txt"
+click frmMain btnPart1
+assert control frmMain.txtAnswer1Day01.text == "43117448"
+assert control frmMain.txtStatusDay01.text == "Solved with input01.txt"
