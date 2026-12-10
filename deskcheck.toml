@@ -1,0 +1,20 @@
+# Deskcheck project file (deskcheck init). Format: docs/format-v1.md of Deskcheck.
+[deskcheck]
+format = 1
+tests  = "gui-tests"
+cases  = ["gui-tests/cases"]
+
+[app]
+exe         = "Win64\\Deskcheck\\AdventOfCode2026.exe"
+process     = "AdventOfCode2026"
+adapter     = "http-loopback"
+main_window = "frmMain"
+startup_timeout_s = 120
+folder      = "Win64\\Deskcheck"
+# Read at run time from the first folder above the exe that holds it (PuzzleInputs.InputsFolder).
+loads       = ["inputs/"]
+
+[agent]
+notes = "gui-tests/AGENT-NOTES.md"
+
+# No [session]: the application has no sign-in. No [database]: nothing is restored before a run.

@@ -33,7 +33,10 @@ uses
   Frames.Day09 in 'Frames\Frames.Day09.pas' {FrameDay09: TFrame},
   Frames.Day10 in 'Frames\Frames.Day10.pas' {FrameDay10: TFrame},
   Frames.Day11 in 'Frames\Frames.Day11.pas' {FrameDay11: TFrame},
-  Frames.Day12 in 'Frames\Frames.Day12.pas' {FrameDay12: TFrame};
+  Frames.Day12 in 'Frames\Frames.Day12.pas' {FrameDay12: TFrame}
+{$IFDEF DESKCHECK}
+  , Deskcheck.Fmx
+{$ENDIF};
 
 {$R *.res}
 

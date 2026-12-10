@@ -129,6 +129,7 @@ begin
   for var Day := 1 to DayCount do
   begin
     var Button := NewButton(Self, scrDays.Content, DayFrames[Day].DayCaption, DayButtonClick);
+    Button.Name := Format('btnDay%.2d', [Day]);  // an id for UI tests (Deskcheck)
     Button.Tag := Day;
     Button.Align := TAlignLayout.Top;
     Button.Height := 36;

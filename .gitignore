@@ -81,3 +81,6 @@ inputs
 OSX64
 OSXARM64
 *.res
+deskcheck.local.toml
+.deskcheck/
+gui-tests/artifacts/

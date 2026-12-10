@@ -1,0 +1,9 @@
+# case: day-1-button-shows-day-1
+# The app opens no second window, so the first case clicks a sidebar day button and checks that its
+# page comes up on frmMain. During December 2026 the app opens on today's day (Day 9 when this was
+# written), so the click really changes the page; outside the event it opens on Day 1 already.
+window frmMain
+click frmMain btnDay01
+shot first-case-opened
+assert control frmMain.layDay01.visible == true
+assert control frmMain.layDay09.visible == false
