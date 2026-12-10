@@ -39,6 +39,7 @@ uses
   FireDAC.Stan.Intf, FireDAC.Stan.Option, FireDAC.Stan.Def, FireDAC.Stan.Async,
   FireDAC.Stan.Param, FireDAC.Phys, FireDAC.Phys.Intf, FireDAC.DApt,
   FireDAC.Phys.SQLite,           // registers the SQLite driver Local SQL runs on
+  FireDAC.Phys.SQLiteWrapper.Stat, // links SQLite into the exe: no sqlite3.dll needed beside it
   FireDAC.ConsoleUI.Wait;        // no-UI wait cursor: safe on a worker thread, no FMX
 
 destructor TSqlSolver.Destroy;

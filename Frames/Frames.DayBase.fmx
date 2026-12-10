@@ -121,7 +121,8 @@ object FrameDayBase: TFrameDayBase
       TextSettings.FontColor = xFF8484A0
       TextSettings.HorzAlign = Trailing
     end
-    object txtAnswer1: TText
+    object txtAnswer1: TLabel
+      StyledSettings = []
       Align = Client
       HitTest = False
       Size.Width = 536.000000000000000000
@@ -179,7 +180,8 @@ object FrameDayBase: TFrameDayBase
       TextSettings.FontColor = xFF8484A0
       TextSettings.HorzAlign = Trailing
     end
-    object txtAnswer2: TText
+    object txtAnswer2: TLabel
+      StyledSettings = []
       Align = Client
       HitTest = False
       Size.Width = 536.000000000000000000
@@ -225,7 +227,8 @@ object FrameDayBase: TFrameDayBase
         TextSettings.FontColor = xFFCCCCCC
       end
     end
-    object txtStatus: TText
+    object txtStatus: TLabel
+      StyledSettings = []
       Align = Client
       HitTest = False
       Size.Width = 652.000000000000000000

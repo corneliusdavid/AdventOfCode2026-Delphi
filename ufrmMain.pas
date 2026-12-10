@@ -169,6 +169,7 @@ begin
     var Info := FrameStand1.New(DayFrames[ADay].QualifiedClassName, Host);
     FFrames[ADay] := Info.Frame as TFrameDayBase;
     FFrames[ADay].Align := TAlignLayout.Client;
+    FFrames[ADay].NameLabelsForDay(ADay);
     Info.Show;
   end;
   FFrames[ADay].RefreshInputs;

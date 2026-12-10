@@ -8,7 +8,7 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Objects, FMX.Layouts,
-  FMX.Controls.Presentation, FMX.Memo.Types, FMX.ScrollBox, FMX.Memo,
+  FMX.Controls.Presentation, FMX.Memo.Types, FMX.ScrollBox, FMX.Memo, FMX.StdCtrls,
   Solvers.Core, Solvers.Runner, PuzzleInputs;
 
 type
@@ -22,17 +22,17 @@ type
     layPart1: TLayout;
     btnPart1: TRectangle;
     txtBtnPart1: TText;
-    txtAnswer1: TText;
+    txtAnswer1: TLabel;  // TLabel, not TText: UI tests (Deskcheck) can read a label's text
     txtTime1: TText;
     layPart2: TLayout;
     btnPart2: TRectangle;
     txtBtnPart2: TText;
-    txtAnswer2: TText;
+    txtAnswer2: TLabel;
     txtTime2: TText;
     layStatus: TLayout;
     btnCancel: TRectangle;
     txtBtnCancel: TText;
-    txtStatus: TText;
+    txtStatus: TLabel;
     memLog: TMemo;
     tmrPoll: TTimer;
     txtSubTitle: TText;
@@ -63,6 +63,9 @@ type
     class function DaySubTitle: string;
     /// Called each time the day is selected: picks up new or removed input files.
     procedure RefreshInputs;
+    /// Gives the answer and status labels ids unique on the main form (txtStatusDay01, ...) for UI tests
+    /// (Deskcheck): every day page has them, and a test reads them by name.
+    procedure NameLabelsForDay(const ADay: Integer);
     procedure CancelRun;
     /// False if a run is still going after the timeout.
     function WaitForRun(const ATimeoutMs: Cardinal): Boolean;
@@ -127,6 +130,13 @@ begin
   for var I := 0 to High(FInputs) do
   begin
     var Button := NewButton(Self, layInputButtons, FInputs[I].Caption, InputButtonClick);
+    // an id for UI tests (Deskcheck), from the caption: btnInputSample, btnInputSample2, btnInputReal
+    var Id := 'btnInput';
+    for var C in FInputs[I].Caption do
+      if CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9']) then
+        Id := Id + C;
+    if FindComponent(Id) = nil then
+      Button.Name := Id;
     Button.Tag := I;
     Button.SetBounds(X, 4, 92, 28);
     X := X + 100;
@@ -141,6 +151,21 @@ begin
       FSelectedFile := FInputs[0].FileName;
   end;
   MarkSelectedInput;
+end;
+
+procedure TFrameDayBase.NameLabelsForDay(const ADay: Integer);
+begin
+  // Renaming a component clears the owner's published field of the old name (TComponent.SetReference),
+  // so each field is set again after its rename.
+  var Status := txtStatus;
+  var Answer1 := txtAnswer1;
+  var Answer2 := txtAnswer2;
+  Status.Name := Format('txtStatusDay%.2d', [ADay]);
+  Answer1.Name := Format('txtAnswer1Day%.2d', [ADay]);
+  Answer2.Name := Format('txtAnswer2Day%.2d', [ADay]);
+  txtStatus := Status;
+  txtAnswer1 := Answer1;
+  txtAnswer2 := Answer2;
 end;
 
 procedure TFrameDayBase.InputButtonClick(Sender: TObject);

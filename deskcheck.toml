@@ -9,12 +9,19 @@ exe         = "Win64\\Deskcheck\\AdventOfCode2026.exe"
 process     = "AdventOfCode2026"
 adapter     = "http-loopback"
 main_window = "frmMain"
-startup_timeout_s = 120
+# Generous: lanes share this PC with a VMware VM and browsers during the day, so a start can be slow.
+startup_timeout_s = 600
 folder      = "Win64\\Deskcheck"
 # Read at run time from the first folder above the exe that holds it (PuzzleInputs.InputsFolder).
 loads       = ["inputs/"]
 
 [agent]
 notes = "gui-tests/AGENT-NOTES.md"
+
+[fleet]
+# Waits (up to 10 minutes) until the freshly restored lane reaches the license service, whose check in the
+# runner gives up after a fixed 4 s. See the script's header.
+guest_setup = "gui-tests/fleet/guest-setup.ps1"
+guest_setup_timeout_s = 900
 
 # No [session]: the application has no sign-in. No [database]: nothing is restored before a run.

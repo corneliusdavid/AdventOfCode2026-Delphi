@@ -1,0 +1,5 @@
+# step: open-day-01
+# Day pages are created the first time they are shown, so after this click two exist: the day the
+# app opened on (today's, during December 2026) and Day 1.
+window frmMain
+click frmMain btnDay01

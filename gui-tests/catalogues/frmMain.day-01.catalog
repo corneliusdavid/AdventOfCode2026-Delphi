@@ -1,0 +1,109 @@
+# catalogue: frmMain
+# window: 1096x759
+# mode: day-01
+# addressed: by-name
+# path: open-day-01
+recSidebar  8,31,297,720  group
+txtAppTitle  8,31,297,64  text
+scrDays  8,95,297,656  group
+btnDay01  20,95,273,36  group
+"Day 1: Dusty Shed"  20,95,273,36  text
+btnDay02  20,137,273,36  group
+"Day 2: Fulminating Farmland"  20,137,273,36  text
+btnDay03  20,179,273,36  group
+"Day 3: Foggy Forest"  20,179,273,36  text
+btnDay04  20,221,273,36  group
+"Day 4: Perilous Pier"  20,221,273,36  text
+btnDay05  20,263,273,36  group
+"Day 5: Rhythmic Factory"  20,263,273,36  text
+btnDay06  20,305,273,36  group
+"Day 6: Obscured Airfield"  20,305,273,36  text
+btnDay07  20,347,273,36  group
+"Day 7: Lava Flows"  20,347,273,36  text
+btnDay08  20,389,273,36  group
+"Day 8"  20,389,273,36  text
+btnDay09  20,431,273,36  group
+"Day 9"  20,431,273,36  text
+btnDay10  20,473,273,36  group
+"Day 10"  20,473,273,36  text
+btnDay11  20,515,273,36  group
+"Day 11"  20,515,273,36  text
+btnDay12  20,557,273,36  group
+"Day 12"  20,557,273,36  text
+MainTabs  305,31,783,720  stepContainer
+tabDay01  638,66266,8,8  hidden  group
+layDay01  305,31,783,720  group
+layDay01/recBack  305,31,783,720  group
+layDay01/layHeader  305,31,783,92  group
+layDay01/layHeader/txtTitle  325,31,743,56  text
+layDay01/layHeader/txtSubTitle  325,87,743,36  text
+layDay01/layInput  305,123,783,36  group
+layDay01/layInput/txtInputCaption  325,123,124,36  text
+layDay01/layInput/layInputButtons  449,123,619,36  group
+layDay01/layInput/layInputButtons/btnInputSample  449,127,92,28  group
+layDay01/layInput/layInputButtons/btnInputSample/"Sample"  449,127,92,28  text
+layDay01/layInput/layInputButtons/btnInputReal  549,127,92,28  group
+layDay01/layInput/layInputButtons/btnInputReal/"Real"  549,127,92,28  text
+layDay01/layPart1  305,159,783,46  group
+layDay01/layPart1/btnPart1  325,165,108,34  group
+layDay01/layPart1/btnPart1/txtBtnPart1  325,165,108,34  text
+layDay01/layPart1/txtTime1  968,165,100,34  text
+txtAnswer1Day01  449,165,519,34  text
+layDay01/layPart2  305,205,783,46  group
+layDay01/layPart2/btnPart2  325,211,108,34  group
+layDay01/layPart2/btnPart2/txtBtnPart2  325,211,108,34  text
+layDay01/layPart2/txtTime2  968,211,100,34  text
+txtAnswer2Day01  449,211,519,34  text
+layDay01/layStatus  305,251,783,42  group
+layDay01/layStatus/btnCancel  976,257,92,30  group
+layDay01/layStatus/btnCancel/txtBtnCancel  976,257,92,30  text
+txtStatusDay01  325,257,635,30  text
+layDay01/memLog  325,299,743,432  multilineEdit
+tabDay02  648,66266,8,8  hidden  group
+layDay02  305,31,783,720  hidden  group
+tabDay03  658,66266,8,8  hidden  group
+layDay03  305,31,783,720  hidden  group
+tabDay04  668,66266,8,8  hidden  group
+layDay04  305,31,783,720  hidden  group
+tabDay05  678,66266,8,8  hidden  group
+layDay05  305,31,783,720  hidden  group
+tabDay06  688,66266,8,8  hidden  group
+layDay06  305,31,783,720  hidden  group
+tabDay07  698,66266,8,8  hidden  group
+layDay07  305,31,783,720  hidden  group
+tabDay08  708,66266,8,8  hidden  group
+layDay08  305,31,783,720  hidden  group
+tabDay09  718,66266,8,8  hidden  group
+layDay09  305,31,783,720  hidden  group
+tabDay10  728,66266,8,8  hidden  group
+layDay10  305,31,783,720  hidden  group
+layDay10/recBack  305,31,783,720  hidden  group
+layDay10/layHeader  305,31,783,92  hidden  group
+layDay10/layHeader/txtTitle  325,31,743,56  hidden  text
+layDay10/layHeader/txtSubTitle  325,87,743,36  hidden  text
+layDay10/layInput  305,123,783,36  hidden  group
+layDay10/layInput/txtInputCaption  325,123,124,36  hidden  text
+layDay10/layInput/layInputButtons  449,123,619,36  hidden  group
+layDay10/layInput/layInputButtons/btnInputSample  449,127,92,28  hidden  group
+layDay10/layInput/layInputButtons/btnInputSample/"Sample"  449,127,92,28  hidden  text
+layDay10/layInput/layInputButtons/btnInputReal  549,127,92,28  hidden  group
+layDay10/layInput/layInputButtons/btnInputReal/"Real"  549,127,92,28  hidden  text
+layDay10/layPart1  305,159,783,46  hidden  group
+layDay10/layPart1/btnPart1  325,165,108,34  hidden  group
+layDay10/layPart1/btnPart1/txtBtnPart1  325,165,108,34  hidden  text
+layDay10/layPart1/txtTime1  968,165,100,34  hidden  text
+txtAnswer1Day10  449,165,519,34  hidden  text
+layDay10/layPart2  305,205,783,46  hidden  group
+layDay10/layPart2/btnPart2  325,211,108,34  hidden  group
+layDay10/layPart2/btnPart2/txtBtnPart2  325,211,108,34  hidden  text
+layDay10/layPart2/txtTime2  968,211,100,34  hidden  text
+txtAnswer2Day10  449,211,519,34  hidden  text
+layDay10/layStatus  305,251,783,42  hidden  group
+layDay10/layStatus/btnCancel  976,257,92,30  hidden  group
+layDay10/layStatus/btnCancel/txtBtnCancel  976,257,92,30  hidden  text
+txtStatusDay10  325,257,635,30  hidden  text
+layDay10/memLog  325,299,743,432  hidden  multilineEdit
+tabDay11  738,66266,8,8  hidden  group
+layDay11  305,31,783,720  hidden  group
+tabDay12  748,66266,8,8  hidden  group
+layDay12  305,31,783,720  hidden  group

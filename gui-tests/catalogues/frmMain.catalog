@@ -45,7 +45,9 @@ layDay07  305,31,783,720  hidden  group
 tabDay08  708,66266,8,8  hidden  group
 layDay08  305,31,783,720  hidden  group
 tabDay09  718,66266,8,8  hidden  group
-layDay09  305,31,783,720  group
+layDay09  305,31,783,720  hidden  group
+tabDay10  728,66266,8,8  hidden  group
+layDay10  305,31,783,720  group
 recBack  305,31,783,720  group
 layHeader  305,31,783,92  group
 txtTitle  325,31,743,56  text
@@ -53,25 +55,25 @@ txtSubTitle  325,87,743,36  text
 layInput  305,123,783,36  group
 txtInputCaption  325,123,124,36  text
 layInputButtons  449,123,619,36  group
+btnInputSample  449,127,92,28  group
 "Sample"  449,127,92,28  text
+btnInputReal  549,127,92,28  group
 "Real"  549,127,92,28  text
 layPart1  305,159,783,46  group
 btnPart1  325,165,108,34  group
 txtBtnPart1  325,165,108,34  text
 txtTime1  968,165,100,34  text
-txtAnswer1  449,165,519,34  text
+txtAnswer1Day10  449,165,519,34  text
 layPart2  305,205,783,46  group
 btnPart2  325,211,108,34  group
 txtBtnPart2  325,211,108,34  text
 txtTime2  968,211,100,34  text
-txtAnswer2  449,211,519,34  text
+txtAnswer2Day10  449,211,519,34  text
 layStatus  305,251,783,42  group
 btnCancel  976,257,92,30  group
 txtBtnCancel  976,257,92,30  text
-txtStatus  325,257,635,30  text
+txtStatusDay10  325,257,635,30  text
 memLog  325,299,743,432  multilineEdit
-tabDay10  728,66266,8,8  hidden  group
-layDay10  305,31,783,720  hidden  group
 tabDay11  738,66266,8,8  hidden  group
 layDay11  305,31,783,720  hidden  group
 tabDay12  748,66266,8,8  hidden  group
