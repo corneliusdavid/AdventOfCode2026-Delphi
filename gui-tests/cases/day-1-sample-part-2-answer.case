@@ -1,0 +1,13 @@
+# case: day-1-sample-part-2-answer
+# Day 1 with its sample input (inputs\input01-sample.txt): Run Part 2 must show the sample's known
+# answer, 193050. During December 2026 the app opens on today's day, so the case opens Day 1 first.
+# btnInputSample and btnPart2 are names every day page has; a click finds Day 1's by its point once
+# layDay01 is the visible page. The labels are read by the per-day names TfrmMain.ShowDay gives them.
+window frmMain
+click frmMain btnDay01
+assert control frmMain.layDay01.visible == true
+click frmMain btnInputSample
+assert control frmMain.txtStatusDay01.text == "input01-sample.txt"
+click frmMain btnPart2
+assert control frmMain.txtAnswer2Day01.text == "193050"
+assert control frmMain.txtStatusDay01.text == "Solved with input01-sample.txt"

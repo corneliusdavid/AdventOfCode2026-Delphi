@@ -3,3 +3,4 @@
 # The inputs are git-ignored, so this suite runs only from a working folder that holds them.
 # catalogue: frmMain
 gui-tests/cases/day-1-real-part-1-answer.case
+gui-tests/cases/day-1-real-part-2-answer.case

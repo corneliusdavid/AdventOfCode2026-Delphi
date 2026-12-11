@@ -2,3 +2,4 @@
 # One case per day and part: the day's sample input gives the puzzle's known sample answer.
 # catalogue: frmMain
 gui-tests/cases/day-1-sample-part-1-answer.case
+gui-tests/cases/day-1-sample-part-2-answer.case
