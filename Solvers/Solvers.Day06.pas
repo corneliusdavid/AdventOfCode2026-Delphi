@@ -3,7 +3,7 @@ unit Solvers.Day06;
 interface
 
 uses
-  System.Generics.Collections,
+  System.Types, System.Generics.Collections,
   Solvers.Core;
 
 type
@@ -21,6 +21,8 @@ type
     procedure ReadWires;
     function StepsFrom(const AStart: Integer): TDictionary<Integer, Integer>;
     function FindMiddle: Integer;
+    function MapGrid: TDictionary<Integer, TPoint>;
+    function PlaceLight(const ALight: Integer; const AReal1, AReal2, AReal3: TPoint): TPoint;
   end;
 
 implementation
@@ -130,9 +132,96 @@ begin
   end;
 end;
 
-function TSolverDay06.Part2: string;
+function TSolverDay06.MapGrid: TDictionary<Integer, TPoint>;
+{ gives every light a column (X) and row (Y), with one corner at 0,0 }
+const
+  CORNER_WIRES = 2;
+var
+  CornerA, CornerB, Width: Integer;
 begin
-  Result := inherited Part2;  // replace with the solution
+  CornerA := 0;
+  for var Light in FWires.Keys do
+    if FWires[Light].Count = CORNER_WIRES then begin
+      CornerA := Light;
+      Break;
+    end;
+
+  var StepsA := StepsFrom(CornerA);
+  try
+    // of the other three corners, the nearest is on the same side of the grid as corner A
+    CornerB := 0;
+    Width := MaxInt;
+    for var Light in FWires.Keys do
+      if (Light <> CornerA) and (FWires[Light].Count = CORNER_WIRES) and (StepsA[Light] < Width) then begin
+        CornerB := Light;
+        Width := StepsA[Light];
+      end;
+
+    var StepsB := StepsFrom(CornerB);
+    try
+      // A is at column 0 and B is at column Width, both on row 0, so for every light:
+      //   StepsA = Row + Col   and   StepsB = Row + Width - Col
+      Result := TDictionary<Integer, TPoint>.Create;
+      for var Light in FWires.Keys do
+        Result.Add(Light, Point((StepsA[Light] - StepsB[Light] + Width) div 2,
+                                (StepsA[Light] + StepsB[Light] - Width) div 2));
+    finally
+      StepsB.Free;
+    end;
+  finally
+    StepsA.Free;
+  end;
+end;
+
+function TSolverDay06.PlaceLight(const ALight: Integer; const AReal1, AReal2, AReal3: TPoint): TPoint;
+{ where does ALight end up, once lights 1, 2 and 3 are at the given coordinates? }
+begin
+  var Grid := MapGrid;
+  try
+    for var Light in [1, 2, 3, ALight] do
+      Log('Light %d is at column %d, row %d of my map', [Light, Grid[Light].X, Grid[Light].Y]);
+
+    // the way from light 1 to each of the others, on the map
+    var To2 := Grid[2] - Grid[1];
+    var To3 := Grid[3] - Grid[1];
+    var ToLight := Grid[ALight] - Grid[1];
+
+    // find A and B so that  ToLight = (A * To2 + B * To3) / Scale
+    var Scale := To2.X * To3.Y - To3.X * To2.Y;
+    if Scale = 0 then
+      raise Exception.Create('Lights 1, 2 and 3 are in a straight line');
+    var A := ToLight.X * To3.Y - To3.X * ToLight.Y;
+    var B := To2.X * ToLight.Y - ToLight.X * To2.Y;
+
+    // the same recipe works with the real coordinates, however the grid is flipped or rotated
+    var Real2 := AReal2 - AReal1;
+    var Real3 := AReal3 - AReal1;
+    Result.X := AReal1.X + (A * Real2.X + B * Real3.X) div Scale;
+    Result.Y := AReal1.Y + (A * Real2.Y + B * Real3.Y) div Scale;
+  finally
+    Grid.Free;
+  end;
+end;
+
+function TSolverDay06.Part2: string;
+const
+  REAL_LIGHT = 2026;
+  SAMPLE_LIGHT = 7;
+var
+  Place: TPoint;
+begin
+  FWires := TObjectDictionary<Integer, TList<Integer>>.Create([doOwnsValues]);
+  try
+    ReadWires;
+    // the sample has its own coordinates, and no light 2026
+    if FWires.ContainsKey(REAL_LIGHT) then
+      Place := PlaceLight(REAL_LIGHT, Point(47, 30), Point(29, 59), Point(56, 35))
+    else
+      Place := PlaceLight(SAMPLE_LIGHT, Point(11, 20), Point(10, 22), Point(12, 20));
+    Result := Format('%d,%d', [Place.X, Place.Y]);
+  finally
+    FWires.Free;
+  end;
 end;
 
 end.
