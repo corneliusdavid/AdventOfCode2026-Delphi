@@ -24,11 +24,15 @@ type
     txtBtnPart1: TText;
     txtAnswer1: TLabel;  // TLabel, not TText: UI tests (Deskcheck) can read a label's text
     txtTime1: TText;
+    btnCopy1: TRectangle;
+    txtBtnCopy1: TText;
     layPart2: TLayout;
     btnPart2: TRectangle;
     txtBtnPart2: TText;
     txtAnswer2: TLabel;
     txtTime2: TText;
+    btnCopy2: TRectangle;
+    txtBtnCopy2: TText;
     layStatus: TLayout;
     btnCancel: TRectangle;
     txtBtnCancel: TText;
@@ -38,6 +42,8 @@ type
     txtSubTitle: TText;
     procedure btnPart1Click(Sender: TObject);
     procedure btnPart2Click(Sender: TObject);
+    procedure btnCopy1Click(Sender: TObject);
+    procedure btnCopy2Click(Sender: TObject);
     procedure btnCancelClick(Sender: TObject);
     procedure tmrPollTimer(Sender: TObject);
   private
@@ -51,6 +57,7 @@ type
     procedure MarkSelectedInput;
     procedure Run(const APart: TPuzzlePart);
     procedure ShowAnswer(const APart: TPuzzlePart; const AText: string; const AColor: TAlphaColor);
+    procedure ShowCopyButton(const APart: TPuzzlePart);
     procedure ShowTime(const APart: TPuzzlePart; const AMs: Int64);
     procedure AddLogLines(const ALines: TArray<string>);
     procedure UpdateButtons;
@@ -78,13 +85,22 @@ implementation
 {$R *.fmx}
 
 uses
-  AppTheme;
+  System.Math, FMX.Platform, FMX.TextLayout, AppTheme;
+
+procedure CopyToClipboard(const AText: string);
+begin
+  var Clipboard: IFMXClipboardService;
+  if TPlatformServices.Current.SupportsPlatformService(IFMXClipboardService, Clipboard) then
+    Clipboard.SetClipboard(AText);
+end;
 
 constructor TFrameDayBase.Create(AOwner: TComponent);
 begin
   inherited;
   StyleButton(btnPart1);
+  StyleButton(btnCopy1);
   StyleButton(btnPart2);
+  StyleButton(btnCopy2);
   StyleButton(btnCancel);
   StyleMemo(memLog);
   txtAnswer1.TextSettings.Font.Family := MonoFont;
@@ -242,6 +258,7 @@ begin
     TRunState.Solved:
       begin
         ShowAnswer(FRunPart, FRun.ResultText, clrGold);
+        ShowCopyButton(FRunPart);
         txtStatus.Text := 'Solved with ' + ExtractFileName(FSelectedFile);
       end;
     TRunState.NotSolved, TRunState.Canceled:
@@ -276,10 +293,44 @@ procedure TFrameDayBase.ShowAnswer(const APart: TPuzzlePart; const AText: string
   const AColor: TAlphaColor);
 begin
   var Answer := txtAnswer1;
+  var CopyButton := btnCopy1;
   if APart = TPuzzlePart.Part2 then
+  begin
     Answer := txtAnswer2;
+    CopyButton := btnCopy2;
+  end;
   Answer.Text := AText;
   Answer.TextSettings.FontColor := AColor;
+  CopyButton.Visible := False;  // only a solved answer gets one: see ShowCopyButton
+end;
+
+{ Puts the part's Copy button just after its answer. The label fills the row, so its text is measured. }
+procedure TFrameDayBase.ShowCopyButton(const APart: TPuzzlePart);
+const
+  Gap = 16;
+begin
+  var Answer := txtAnswer1;
+  var CopyButton := btnCopy1;
+  if APart = TPuzzlePart.Part2 then
+  begin
+    Answer := txtAnswer2;
+    CopyButton := btnCopy2;
+  end;
+  var TextWidth: Single;
+  var Layout := TTextLayoutManager.DefaultTextLayout.Create;
+  try
+    Layout.BeginUpdate;
+    Layout.Font := Answer.TextSettings.Font;
+    Layout.WordWrap := False;
+    Layout.Text := Answer.Text;
+    Layout.EndUpdate;
+    TextWidth := Layout.TextWidth;
+  finally
+    Layout.Free;
+  end;
+  CopyButton.Position.X := Answer.Position.X +
+    Max(0, Min(TextWidth + Gap, Answer.Width - CopyButton.Width));
+  CopyButton.Visible := True;
 end;
 
 procedure TFrameDayBase.ShowTime(const APart: TPuzzlePart; const AMs: Int64);
@@ -293,6 +344,16 @@ begin
     Time.Text := Format('%d ms', [AMs])
   else
     Time.Text := Format('%.2f s', [AMs / 1000]);
+end;
+
+procedure TFrameDayBase.btnCopy1Click(Sender: TObject);
+begin
+  CopyToClipboard(txtAnswer1.Text);
+end;
+
+procedure TFrameDayBase.btnCopy2Click(Sender: TObject);
+begin
+  CopyToClipboard(txtAnswer2.Text);
 end;
 
 procedure TFrameDayBase.btnCancelClick(Sender: TObject);

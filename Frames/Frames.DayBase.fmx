@@ -132,6 +132,29 @@ object FrameDayBase: TFrameDayBase
       TextSettings.FontColor = xFFCCCCCC
       TextSettings.HorzAlign = Leading
     end
+    object btnCopy1: TRectangle
+      Fill.Color = xFF161630
+      Position.X = 144.000000000000000000
+      Position.Y = 6.000000000000000000
+      Size.Width = 64.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF33335C
+      Visible = False
+      XRadius = 4.000000000000000000
+      YRadius = 4.000000000000000000
+      OnClick = btnCopy1Click
+      object txtBtnCopy1: TText
+        Align = Client
+        HitTest = False
+        Size.Width = 64.000000000000000000
+        Size.Height = 34.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Copy'
+        TextSettings.Font.Size = 13.000000000000000000
+        TextSettings.FontColor = xFFCCCCCC
+      end
+    end
   end
   object layPart2: TLayout
     Align = Top
@@ -190,6 +213,29 @@ object FrameDayBase: TFrameDayBase
       TextSettings.Font.Size = 16.000000000000000000
       TextSettings.FontColor = xFFCCCCCC
       TextSettings.HorzAlign = Leading
+    end
+    object btnCopy2: TRectangle
+      Fill.Color = xFF161630
+      Position.X = 144.000000000000000000
+      Position.Y = 6.000000000000000000
+      Size.Width = 64.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF33335C
+      Visible = False
+      XRadius = 4.000000000000000000
+      YRadius = 4.000000000000000000
+      OnClick = btnCopy2Click
+      object txtBtnCopy2: TText
+        Align = Client
+        HitTest = False
+        Size.Width = 64.000000000000000000
+        Size.Height = 34.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Copy'
+        TextSettings.Font.Size = 13.000000000000000000
+        TextSettings.FontColor = xFFCCCCCC
+      end
     end
   end
   object layStatus: TLayout
