@@ -84,3 +84,6 @@ OSXARM64
 deskcheck.local.toml
 .deskcheck/
 gui-tests/artifacts/
+
+# Obsidian settings
+.obsidian/
