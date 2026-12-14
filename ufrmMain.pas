@@ -163,8 +163,8 @@ procedure TfrmMain.ShowDay(const ADay: Integer);
 begin
   for var Day := 1 to DayCount do
     SetButtonSelected(FDayButtons[Day], Day = ADay);
-  if FFrames[ADay] = nil then
-  begin
+
+  if FFrames[ADay] = nil then begin
     var Host := FindComponent(Format('layDay%.2d', [ADay])) as TLayout;
     var Info := FrameStand1.New(DayFrames[ADay].QualifiedClassName, Host);
     FFrames[ADay] := Info.Frame as TFrameDayBase;
@@ -176,11 +176,11 @@ begin
 end;
 
 { Ctrl+Up and Ctrl+Down (Cmd on a Mac) step through the days. }
-procedure TfrmMain.FormKeyDown(Sender: TObject; var Key: Word; var KeyChar: WideChar;
-  Shift: TShiftState);
+procedure TfrmMain.FormKeyDown(Sender: TObject; var Key: Word; var KeyChar: WideChar; Shift: TShiftState);
 begin
   if Shift * [ssCtrl, ssCommand] = [] then
     Exit;
+
   var Day := MainTabs.TabIndex + 1;
   case Key of
     vkUp: SelectDay(Max(Day - 1, 1));
@@ -188,6 +188,7 @@ begin
   else
     Exit;
   end;
+
   Key := 0;
 end;
 

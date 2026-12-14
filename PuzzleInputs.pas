@@ -53,29 +53,29 @@ const
 begin
   Result := [];
   var Folder := InputsFolder;
-  if Folder = '' then
-    Exit;
-  var Base := Format('input%.2d', [ADay]);
-  var Files := TDirectory.GetFiles(Folder, Base + '*.txt');
-  TArray.Sort<string>(Files);
-  var Real: TArray<TPuzzleInput> := [];
-  for var FileName in Files do
-  begin
-    var Item: TPuzzleInput;
-    Item.FileName := FileName;
-    var Tag := TPath.GetFileNameWithoutExtension(FileName).Substring(Base.Length);
-    if Tag = '' then
+  if not Folder.IsEmpty then begin
+    var Base := Format('input%.2d', [ADay]);
+    var Files := TDirectory.GetFiles(Folder, Base + '*.txt');
+    TArray.Sort<string>(Files);
+
+    var Real: TArray<TPuzzleInput> := [];
+    for var FileName in Files do
     begin
-      Item.Caption := 'Real';
-      Real := Real + [Item];
-    end
-    else if Tag.StartsWith(SampleTag) then
-    begin
-      Item.Caption := Trim('Sample ' + Tag.Substring(SampleTag.Length));
-      Result := Result + [Item];
+      var Item: TPuzzleInput;
+      Item.FileName := FileName;
+
+      var Tag := TPath.GetFileNameWithoutExtension(FileName).Substring(Base.Length);
+      if Tag.IsEmpty then begin
+        Item.Caption := 'Real';
+        Real := Real + [Item];
+      end
+      else if Tag.StartsWith(SampleTag) then begin
+        Item.Caption := Trim('Sample ' + Tag.Substring(SampleTag.Length));
+        Result := Result + [Item];
+      end;
     end;
+    Result := Result + Real;
   end;
-  Result := Result + Real;
 end;
 
 end.
