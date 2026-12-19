@@ -14,6 +14,7 @@ type
                 osRightBottom,
                 osTooMany,
                 osNone);
+  TCompSide = (csTop, csLeft, csRight, csBottom, csNone);
 
   TSolverDay09 = class(TSolver)
   protected
@@ -53,6 +54,8 @@ type
     function  FindOpenSides(const y, x: Integer): TCompSides;
     function  FindConnectingSides(const y, x: Integer): TCompSides;
     procedure ReplaceDamagedComponents;
+    procedure DeduceMissingComponenets;
+    function  FindNearbyConnector(const y, x: Integer): TCompSide;
     function  CalculateCost: Int64;
   end;
 
@@ -335,6 +338,66 @@ begin
   until (DamagedComponents = 0) or (LastDamagedCount = DamagedComponents)
 end;
 
+function TSolverDay09.FindNearbyConnector(const y, x: Integer): TCompSide;
+{ returns the first connecting side found surrounding the current location }
+begin
+  if CanConnectUp(y, x) then
+    Result := csTop
+  else if CanConnectLeft(y, x) then
+    Result := csLeft
+  else if CanConnectRight(y, x) then
+    Result := csRight
+  else if CanConnectBelow(y, x) then
+    Result := csBottom
+  else
+    Result := csNone;
+end;
+
+procedure TSolverDay09.DeduceMissingComponenets;
+var
+  DamagedComponents: Integer;
+  LastDamagedCount: Integer;
+begin
+  ReplacePasses := 0;
+  DamagedComponents := 0;
+
+  repeat
+    Inc(ReplacePasses);
+    LastDamagedCount := DamagedComponents;
+    DamagedComponents := 0;
+
+    for var y := 0 to Length(Mainboard) - 1 do begin
+      for var x := 0 to Length(Mainboard[y]) - 1 do begin
+        if Mainboard[y][x] = '.' then begin
+          case FindNearbyConnector(y, x) of
+            csTop:
+              if (not BlockedBelow(y, x)) and CanConnectBelow(y+1,x) then begin
+                Mainboard[y][x] := '|';
+                Mainboard[y+1][x] := '|';
+              end;
+            csLeft:
+              if (not BlockedRight(y, x)) and CanConnectRight(y, x+1) then begin
+                Mainboard[y][x] := '-';
+                Mainboard[y][x+1] := '-';
+              end;
+            csRight:
+              if (not BlockedLeft(y, x)) and CanConnectLeft(y, x-1) then begin
+                Mainboard[y][x] := '-';
+                Mainboard[y][x-1] := '-';
+              end;
+            csBottom:
+              if (not BlockedAbove(y, x)) and CanConnectUp(y-1, x) then begin
+                Mainboard[y][x] := '|';
+                Mainboard[y-1][x] := '|';
+              end;
+          end;
+        end;
+      end;
+    end;
+
+  until (DamagedComponents = 0) or (LastDamagedCount = DamagedComponents)
+end;
+
 function TSolverDay09.CalculateCost: Int64;
 
   function PositionFactor(const y, x: Integer): Int64;
@@ -381,10 +444,21 @@ begin
 end;
 
 function TSolverDay09.Part2: string;
+var
+  LastReplaced: Integer;
 begin
   InitMainboard;
   try
-    Result := inherited Part2;  // replace with the solution
+    ReplaceDamagedComponents;
+    DisplayMainboard('After fixing obvious ones');
+    repeat
+      LastReplaced := ReplacePasses;
+      DeduceMissingComponenets;
+      ReplaceDamagedComponents;
+    until LastReplaced = ReplacePasses;
+    DisplayMainboard('After fixing other connectors');
+
+    Result := CalculateCost.ToString;
   finally
     ClearMainboard;
   end;
