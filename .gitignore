@@ -87,3 +87,4 @@ gui-tests/artifacts/
 
 # Obsidian settings
 .obsidian/
+*.txt
