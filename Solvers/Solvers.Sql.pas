@@ -38,9 +38,9 @@ uses
   System.Classes, System.Variants,
   FireDAC.Stan.Intf, FireDAC.Stan.Option, FireDAC.Stan.Def, FireDAC.Stan.Async,
   FireDAC.Stan.Param, FireDAC.Phys, FireDAC.Phys.Intf, FireDAC.DApt,
-  FireDAC.Phys.SQLite,           // registers the SQLite driver Local SQL runs on
+  FireDAC.Phys.SQLite,             // registers the SQLite driver Local SQL runs on
   FireDAC.Phys.SQLiteWrapper.Stat, // links SQLite into the exe: no sqlite3.dll needed beside it
-  FireDAC.ConsoleUI.Wait;        // no-UI wait cursor: safe on a worker thread, no FMX
+  FireDAC.ConsoleUI.Wait;          // no-UI wait cursor: safe on a worker thread, no FMX
 
 destructor TSqlSolver.Destroy;
 begin
@@ -52,16 +52,16 @@ end;
 
 procedure TSqlSolver.Connect;
 begin
-  if FConnection <> nil then
-    Exit;
-  FConnection := TFDConnection.Create(nil);
-  FConnection.DriverName := 'SQLite';
-  FConnection.Params.Database := ':memory:';
-  FConnection.LoginPrompt := False;
-  FConnection.ResourceOptions.SilentMode := True;
-  FLocalSQL := TFDLocalSQL.Create(nil);
-  FLocalSQL.Connection := FConnection;
-  FTables := TObjectList<TFDMemTable>.Create;
+  if not Assigned(FConnection) then begin
+    FConnection := TFDConnection.Create(nil);
+    FConnection.DriverName := 'SQLite';
+    FConnection.Params.Database := ':memory:';
+    FConnection.LoginPrompt := False;
+    FConnection.ResourceOptions.SilentMode := True;
+    FLocalSQL := TFDLocalSQL.Create(nil);
+    FLocalSQL.Connection := FConnection;
+    FTables := TObjectList<TFDMemTable>.Create;
+  end;
 end;
 
 function TSqlSolver.AddTable(const AName: string; const ADefine: TProc<TFieldDefs>): TFDMemTable;
