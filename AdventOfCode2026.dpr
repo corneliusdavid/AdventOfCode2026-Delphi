@@ -21,6 +21,9 @@ uses
   Solvers.Day10 in 'Solvers\Solvers.Day10.pas',
   Solvers.Day11 in 'Solvers\Solvers.Day11.pas',
   Solvers.Day12 in 'Solvers\Solvers.Day12.pas',
+{$IFDEF DESKCHECK}
+  Deskcheck.Fmx,
+{$ENDIF}
   Frames.DayBase in 'Frames\Frames.DayBase.pas' {FrameDayBase: TFrame},
   Frames.Day01 in 'Frames\Frames.Day01.pas' {FrameDay01: TFrame},
   Frames.Day02 in 'Frames\Frames.Day02.pas' {FrameDay02: TFrame},
@@ -33,10 +36,9 @@ uses
   Frames.Day09 in 'Frames\Frames.Day09.pas' {FrameDay09: TFrame},
   Frames.Day10 in 'Frames\Frames.Day10.pas' {FrameDay10: TFrame},
   Frames.Day11 in 'Frames\Frames.Day11.pas' {FrameDay11: TFrame},
-  Frames.Day12 in 'Frames\Frames.Day12.pas' {FrameDay12: TFrame}
-{$IFDEF DESKCHECK}
-  , Deskcheck.Fmx
-{$ENDIF};
+  Frames.Day12 in 'Frames\Frames.Day12.pas' {FrameDay12: TFrame},
+  Solvers.Grid in 'Solvers\Solvers.Grid.pas';
+
 
 {$R *.res}
 

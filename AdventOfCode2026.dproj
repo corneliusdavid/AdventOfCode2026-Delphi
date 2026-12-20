@@ -61,15 +61,15 @@
         <Cfg_1>true</Cfg_1>
         <Base>true</Base>
     </PropertyGroup>
-    <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_2)'!=''">
-        <Cfg_2>true</Cfg_2>
-        <CfgParent>Base</CfgParent>
-        <Base>true</Base>
-    </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Deskcheck' or '$(Cfg_3)'!=''">
         <Cfg_3>true</Cfg_3>
         <CfgParent>Cfg_1</CfgParent>
         <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_2)'!=''">
+        <Cfg_2>true</Cfg_2>
+        <CfgParent>Base</CfgParent>
         <Base>true</Base>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
@@ -136,16 +136,16 @@
     <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
         <DCC_RemoteDebug>false</DCC_RemoteDebug>
     </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_3)'!=''">
+        <DESKCHECK_ROOT Condition="'$(DESKCHECK_ROOT)'==''">$(LOCALAPPDATA)\Deskcheck\releases\0.1.1</DESKCHECK_ROOT>
+        <DCC_Define>DESKCHECK;$(DCC_Define)</DCC_Define>
+        <DCC_UnitSearchPath>$(DESKCHECK_ROOT)\adapters\delphi-fmx;$(DESKCHECK_ROOT)\adapters\delphi-vcl;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+    </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2)'!=''">
         <DCC_LocalDebugSymbols>false</DCC_LocalDebugSymbols>
         <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
         <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
         <DCC_DebugInformation>0</DCC_DebugInformation>
-    </PropertyGroup>
-    <PropertyGroup Condition="'$(Cfg_3)'!=''">
-        <DESKCHECK_ROOT Condition="'$(DESKCHECK_ROOT)'==''">$(LOCALAPPDATA)\Deskcheck\releases\0.1.1</DESKCHECK_ROOT>
-        <DCC_Define>DESKCHECK;$(DCC_Define)</DCC_Define>
-        <DCC_UnitSearchPath>$(DESKCHECK_ROOT)\adapters\delphi-fmx;$(DESKCHECK_ROOT)\adapters\delphi-vcl;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
     </PropertyGroup>
     <ItemGroup>
         <DelphiCompile Include="$(MainSource)">
@@ -174,69 +174,57 @@
         <DCCReference Include="Solvers\Solvers.Day12.pas"/>
         <DCCReference Include="Frames\Frames.DayBase.pas">
             <Form>FrameDayBase</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day01.pas">
             <Form>FrameDay01</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day02.pas">
             <Form>FrameDay02</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day03.pas">
             <Form>FrameDay03</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day04.pas">
             <Form>FrameDay04</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day05.pas">
             <Form>FrameDay05</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day06.pas">
             <Form>FrameDay06</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day07.pas">
             <Form>FrameDay07</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day08.pas">
             <Form>FrameDay08</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day09.pas">
             <Form>FrameDay09</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day10.pas">
             <Form>FrameDay10</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day11.pas">
             <Form>FrameDay11</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="Frames\Frames.Day12.pas">
             <Form>FrameDay12</Form>
-            <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="Solvers\Solvers.Grid.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
