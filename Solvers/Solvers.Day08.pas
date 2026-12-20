@@ -123,7 +123,7 @@ function TSolverDay08.Part2: string;
 begin
   InitPassValues;
   try
-    PassStart := PassStart + 100000000000000;
+    PassStart := PassStart + 100000000000000; // 100 trillion
     Log('Seed = %s', [Seed]);
     Log('Length: %d', [PassLen]);
     Log('Start at: %d', [PassStart]);

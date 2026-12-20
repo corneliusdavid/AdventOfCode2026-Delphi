@@ -43,13 +43,13 @@ end;
 { One row per input line; SQL does the counting. }
 procedure TSolverDay01.LoadNumbers;
 begin
-  var Nums := AddTable('Nums',
+  var tblNums := AddTable('Nums',
     procedure(Defs: TFieldDefs)
     begin
       Defs.Add('ID', ftInteger);
     end);
   for var Line in Lines do
-    Nums.AppendRecord([Line.Trim.ToInteger]);
+    tblNums.AppendRecord([Line.Trim.ToInteger]);
 
   var Unique: Integer := QueryValue('select count(distinct ID) from Nums', []);
   Log('Number of unique numbers: %d out of %d lines', [Unique, Length(Lines)]);
