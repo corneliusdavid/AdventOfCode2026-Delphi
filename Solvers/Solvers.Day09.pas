@@ -14,7 +14,8 @@ type
                 osRightBottom,
                 osTooMany,
                 osNone);
-  TCompSide = (csTop, csLeft, csRight, csBottom, csNone);
+  TSide = (sdUp, sdRight, sdDown, sdLeft);
+  TSides = set of TSide;
 
   TSolverDay09 = class(TSolver)
   protected
@@ -26,7 +27,9 @@ type
     class function Description: string; override;
   private
     Mainboard: TArray<Tarray<Char>>;
+    Forbidden: TArray<TArray<TSides>>;  // per cell: sides proven OFF (part 2)
     ReplacePasses: Integer;
+    TotalCells: Integer;
     procedure InitMainboard;
     procedure ClearMainboard;
     function  CharToGraphic(c: Char): Char;
@@ -47,6 +50,7 @@ type
     function  BlockedRight(const y, x: Integer): Boolean;
     function  BlockedAbove(const y, x: Integer): Boolean;
     function  BlockedBelow(const y, x: Integer): Boolean;
+    function  ForbidBetween(const y1, x1, y2, x2: Integer): Boolean;
     function  CanConnectUp(const y, x: Integer): Boolean;
     function  CanConnectLeft(const y, x: Integer): Boolean;
     function  CanConnectRight(const y, x: Integer): Boolean;
@@ -54,8 +58,7 @@ type
     function  FindOpenSides(const y, x: Integer): TCompSides;
     function  FindConnectingSides(const y, x: Integer): TCompSides;
     procedure ReplaceDamagedComponents;
-    procedure DeduceMissingComponenets;
-    function  FindNearbyConnector(const y, x: Integer): TCompSide;
+    function  DeduceMissingComponents: Integer;
     function  CalculateCost: Int64;
   end;
 
@@ -63,6 +66,42 @@ implementation
 
 uses
   System.SysUtils, System.Math, System.StrUtils;
+
+const
+  // row/column offset to the neighbour on each side
+  SideDY: array[TSide] of Integer = (-1, 0, 1,  0);  // sdUp, sdRight, sdDown, sdLeft
+  SideDX: array[TSide] of Integer = ( 0, 1, 0, -1);
+
+  // the matching side as seen from that neighbour
+  OppositeSide: array[TSide] of TSide = (sdDown, sdLeft, sdUp, sdRight);
+
+function PipeExits(const c: Char): TSides;
+{ the two sides a pipe connects through; [] for '.', '#' or anything else }
+begin
+  case c of
+    '|': Result := [sdUp, sdDown];
+    '-': Result := [sdLeft, sdRight];
+    'L': Result := [sdUp, sdRight];
+    'J': Result := [sdUp, sdLeft];
+    '7': Result := [sdLeft, sdDown];
+    'F': Result := [sdRight, sdDown];
+  else
+    Result := [];
+  end;
+end;
+
+function OtherExit(const c: Char; const CameFrom: TSide; out ExitSide: TSide): Boolean;
+{ the side a pipe is left through when it was entered through CameFrom;
+  returns False if the pipe has no other exit }
+var
+  Remaining: TSides;
+begin
+  Remaining := PipeExits(c) - [CameFrom];
+  Result := Remaining <> [];
+  ExitSide := sdUp;
+  for var s in Remaining do
+    ExitSide := s;
+end;
 
 class function TSolverDay09.Day: Integer;
 begin
@@ -81,9 +120,18 @@ end;
 
 procedure TSolverDay09.InitMainboard;
 begin
+  TotalCells := 0;
   SetLength(Mainboard, Length(Lines));
-  for var y := 0 to High(Lines) do
+  SetLength(Forbidden, Length(Lines));
+  for var y := 0 to High(Lines) do begin
     Mainboard[y] := Lines[y].ToCharArray;
+    SetLength(Forbidden[y], Length(Mainboard[y]));
+    for var x := 0 to High(Forbidden[y]) do begin
+      Forbidden[y][x] := [];
+      if Mainboard[y][x] <> '#' then
+        Inc(TotalCells);
+    end;
+  end;
 end;
 
 function TSolverDay09.AboveBottom(const y: Integer): Boolean;
@@ -118,22 +166,53 @@ end;
 
 function TSolverDay09.BlockedAbove(const y, x: Integer): Boolean;
 begin
-  Result := AtTop(y) or CharInSet(CharAbove(y, x), ['#', '-','L','J']);
+  Result := AtTop(y) or (sdUp in Forbidden[y][x]) or
+            CharInSet(CharAbove(y, x), ['#', '-','L','J']);
 end;
 
 function TSolverDay09.BlockedBelow(const y, x: Integer): Boolean;
 begin
-  Result := AtBottom(y) or CharInSet(CharBelow(y, x), ['#', '-','F','7']);
+  Result := AtBottom(y) or (sdDown in Forbidden[y][x]) or
+            CharInSet(CharBelow(y, x), ['#', '-','F','7']);
 end;
 
 function TSolverDay09.BlockedLeft(const y, x: Integer): Boolean;
 begin
-  Result := AtLeft(x) or CharInSet(CharLeft(y, x), ['#', '|','7','J']);
+  Result := AtLeft(x) or (sdLeft in Forbidden[y][x]) or
+            CharInSet(CharLeft(y, x), ['#', '|','7','J']);
 end;
 
 function TSolverDay09.BlockedRight(const y, x: Integer): Boolean;
 begin
-  Result := AtRight(x) or CharInSet(CharRight(y, x), ['#', '|','F','L']);
+  Result := AtRight(x) or (sdRight in Forbidden[y][x]) or
+            CharInSet(CharRight(y, x), ['#', '|','F','L']);
+end;
+
+function TSolverDay09.ForbidBetween(const y1, x1, y2, x2: Integer): Boolean;
+{ marks the shared side of two neighbouring cells as OFF, on both cells;
+  returns True if it wasn't already forbidden }
+var
+  Side1, Side2: TSide;
+begin
+  if (y2 = y1 - 1) and (x2 = x1) then begin
+    Side1 := sdUp;
+    Side2 := sdDown;
+  end else if (y2 = y1 + 1) and (x2 = x1) then begin
+    Side1 := sdDown;
+    Side2 := sdUp;
+  end else if (y2 = y1) and (x2 = x1 - 1) then begin
+    Side1 := sdLeft;
+    Side2 := sdRight;
+  end else if (y2 = y1) and (x2 = x1 + 1) then begin
+    Side1 := sdRight;
+    Side2 := sdLeft;
+  end else
+    raise Exception.CreateFmt('ForbidBetween: (%d,%d) and (%d,%d) are not neighbours',
+                              [y1, x1, y2, x2]);
+
+  Result := not (Side1 in Forbidden[y1][x1]);
+  Include(Forbidden[y1][x1], Side1);
+  Include(Forbidden[y2][x2], Side2);
 end;
 
 function TSolverDay09.InsideLeft(const x: Integer): Boolean;
@@ -205,6 +284,7 @@ end;
 procedure TSolverDay09.ClearMainboard;
 begin
   SetLength(Mainboard, 0);
+  SetLength(Forbidden, 0);
 end;
 
 procedure TSolverDay09.DisplayMainboard(const Title: string);
@@ -263,28 +343,28 @@ begin
   RightBlocked := BlockedRight(y, x);
 
   if TopBlocked and BottomBlocked and
-     ((CharLeft(y,x) = '.') or CanConnectLeft(y, x)) and
-     ((CharRight(y, x) = '.') or CanConnectRight(y, x)) then
+     (not LeftBlocked) and
+     (not RightBlocked) then
     Result := osLeftRight
   else if TopBlocked and LeftBlocked and
-          ((CharBelow(y, x) = '.') or CanConnectBelow(y, x)) and
-          ((CharRight(y, x) = '.') or CanConnectRight(y, x)) then
+          (not BottomBlocked) and
+          (not RightBlocked) then
     Result := osRightBottom
   else if TopBlocked and RightBlocked and
-          ((CharBelow(y, x) = '.') or CanConnectBelow(y, x)) and
-          ((CharLeft(y, x) = '.') or CanConnectLeft(y, x)) then
+          (not BottomBlocked) and
+          (not LeftBlocked) then
     Result := osLeftBottom
   else if LeftBlocked and RightBlocked and
-          ((CharAbove(y, x) = '.') or CanConnectUp(y, x)) and
-          ((CharBelow(y, x) = '.') or CanConnectBelow(y, x)) then
+          (not TopBlocked) and
+          (not BottomBlocked) then
     Result := osUpDown
   else if LeftBlocked and BottomBlocked and
-          ((CharAbove(y, x) = '.') or CanConnectUp(y, x)) and
-          ((CharRight(y, x) = '.') or CanConnectRight(y, x)) then
+          (not TopBlocked) and
+          (not RightBlocked) then
     Result := osRightUp
   else if RightBlocked and BottomBlocked and
-          ((CharAbove(y, x) = '.') or CanConnectUp(y, x)) and
-          ((CharLeft(y, x) = '.') or CanConnectLeft(y, x)) then
+          (not TopBlocked) and
+          (not LeftBlocked) then
     Result := osLeftUp
   else
     Result := osTooMany;
@@ -338,66 +418,6 @@ begin
   until (DamagedComponents = 0) or (LastDamagedCount = DamagedComponents)
 end;
 
-function TSolverDay09.FindNearbyConnector(const y, x: Integer): TCompSide;
-{ returns the first connecting side found surrounding the current location }
-begin
-  if CanConnectUp(y, x) then
-    Result := csTop
-  else if CanConnectLeft(y, x) then
-    Result := csLeft
-  else if CanConnectRight(y, x) then
-    Result := csRight
-  else if CanConnectBelow(y, x) then
-    Result := csBottom
-  else
-    Result := csNone;
-end;
-
-procedure TSolverDay09.DeduceMissingComponenets;
-var
-  DamagedComponents: Integer;
-  LastDamagedCount: Integer;
-begin
-  ReplacePasses := 0;
-  DamagedComponents := 0;
-
-  repeat
-    Inc(ReplacePasses);
-    LastDamagedCount := DamagedComponents;
-    DamagedComponents := 0;
-
-    for var y := 0 to Length(Mainboard) - 1 do begin
-      for var x := 0 to Length(Mainboard[y]) - 1 do begin
-        if Mainboard[y][x] = '.' then begin
-          case FindNearbyConnector(y, x) of
-            csTop:
-              if (not BlockedBelow(y, x)) and CanConnectBelow(y+1,x) then begin
-                Mainboard[y][x] := '|';
-                Mainboard[y+1][x] := '|';
-              end;
-            csLeft:
-              if (not BlockedRight(y, x)) and CanConnectRight(y, x+1) then begin
-                Mainboard[y][x] := '-';
-                Mainboard[y][x+1] := '-';
-              end;
-            csRight:
-              if (not BlockedLeft(y, x)) and CanConnectLeft(y, x-1) then begin
-                Mainboard[y][x] := '-';
-                Mainboard[y][x-1] := '-';
-              end;
-            csBottom:
-              if (not BlockedAbove(y, x)) and CanConnectUp(y-1, x) then begin
-                Mainboard[y][x] := '|';
-                Mainboard[y-1][x] := '|';
-              end;
-          end;
-        end;
-      end;
-    end;
-
-  until (DamagedComponents = 0) or (LastDamagedCount = DamagedComponents)
-end;
-
 function TSolverDay09.CalculateCost: Int64;
 
   function PositionFactor(const y, x: Integer): Int64;
@@ -429,6 +449,100 @@ begin
   Log('The answer is how many microseconds it will take to print');
 end;
 
+function TSolverDay09.DeduceMissingComponents: Integer;
+{ rule 3: if the two loose ends of one pipe segment point into two neighbouring
+  dots, joining those dots would close a loop too early, so forbid that side.
+  Returns the number of sides newly forbidden. }
+
+  function HasNeighbour(const y, x: Integer; const Side: TSide): Boolean;
+  { is there a cell on this side of (y, x), i.e. not off the edge of the board? }
+  begin
+    case Side of
+      sdUp:    Result := BelowTop(y);
+      sdRight: Result := InsideRight(x);
+      sdDown:  Result := AboveBottom(y);
+      sdLeft:  Result := InsideLeft(x);
+    else
+      Result := False;
+    end;
+  end;
+
+  function FindSegmentEnd(const StartY, StartX: Integer; const StartSide: TSide;
+                          out EndY, EndX, SegLen: Integer): Boolean;
+  { Starting at the dot (StartY, StartX), step through its StartSide into the
+    pipe there and follow the segment to its other loose end. EndY/EndX is the
+    dot that far end points into; SegLen counts the pipe cells walked.
+    Returns False if the walk can't finish cleanly (pipe runs off the board or
+    into something that doesn't connect back, or the segment is a closed loop). }
+  var
+    cy, cx, ny, nx: Integer;
+    CameFrom, ExitSide: TSide;
+    Walking: Boolean;
+  begin
+    Result := False;
+    SegLen := 0;
+    cy := StartY + SideDY[StartSide];
+    cx := StartX + SideDX[StartSide];
+    CameFrom := OppositeSide[StartSide];
+
+    Walking := True;
+    while Walking do begin
+      Inc(SegLen);
+
+      // keep going only while: we haven't gone round a closed loop (safety guard),
+      // this pipe has an exit we didn't come in through, and it doesn't point off the board
+      Walking := (SegLen <= TotalCells) and
+                 OtherExit(Mainboard[cy][cx], CameFrom, ExitSide) and
+                 HasNeighbour(cy, cx, ExitSide);
+
+      if Walking then begin
+        ny := cy + SideDY[ExitSide];
+        nx := cx + SideDX[ExitSide];
+
+        if Mainboard[ny][nx] = '.' then begin
+          // found the other loose end
+          EndY := ny;
+          EndX := nx;
+          Result := True;
+          Walking := False;
+        end else if OppositeSide[ExitSide] in PipeExits(Mainboard[ny][nx]) then begin
+          // next cell is a pipe that connects back to us: step into it
+          CameFrom := OppositeSide[ExitSide];
+          cy := ny;
+          cx := nx;
+        end else
+          Walking := False;  // runs into something that doesn't connect back
+      end;
+    end;
+  end;
+
+  function PipePointsInto(const y, x: Integer; const Side: TSide): Boolean;
+  { is there a pipe on this side of (y, x) that points into it? }
+  begin
+    Result := HasNeighbour(y, x, Side) and
+              (OppositeSide[Side] in PipeExits(Mainboard[y + SideDY[Side]][x + SideDX[Side]]));
+  end;
+
+var
+  EndY, EndX, SegLen: Integer;
+begin
+  Result := 0;
+
+  for var y := 0 to High(Mainboard) do
+    for var x := 0 to High(Mainboard[y]) do
+      if Mainboard[y][x] = '.' then
+        for var Side := Low(TSide) to High(TSide) do
+          // follow the segment that points into this dot from this side; if its far end
+          // is a neighbouring dot, joining them would close a loop that leaves cells out
+          // (segment + the two dots < all cells)
+          if PipePointsInto(y, x, Side) and
+             FindSegmentEnd(y, x, Side, EndY, EndX, SegLen) and
+             (Abs(EndY - y) + Abs(EndX - x) = 1) and
+             (SegLen + 2 < TotalCells) and
+             ForbidBetween(y, x, EndY, EndX) then
+            Inc(Result);
+end;
+
 function TSolverDay09.Part1: string;
 begin
   InitMainboard;
@@ -445,18 +559,19 @@ end;
 
 function TSolverDay09.Part2: string;
 var
-  LastReplaced: Integer;
+  ChangesMade: Integer;
 begin
   InitMainboard;
+  Log(Format('There are %d total cells in this grid.', [TotalCells]));
   try
     ReplaceDamagedComponents;
     DisplayMainboard('After fixing obvious ones');
     repeat
-      LastReplaced := ReplacePasses;
-      DeduceMissingComponenets;
-      ReplaceDamagedComponents;
-    until LastReplaced = ReplacePasses;
-    DisplayMainboard('After fixing other connectors');
+      ChangesMade := DeduceMissingComponents;
+      if ChangesMade > 0 then
+        ReplaceDamagedComponents;
+    until ChangesMade = 0;
+    DisplayMainboard('After fixing everything else');
 
     Result := CalculateCost.ToString;
   finally
