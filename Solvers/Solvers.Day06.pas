@@ -42,7 +42,7 @@ end;
 
 class function TSolverDay06.Description: string;
 begin
-  Result := 'Control Tower Line-of-sight';
+  Result := 'Find Control Tower''s Line-of-sight';
 end;
 
 procedure TSolverDay06.AddWire(const AFrom, ATo: Integer);

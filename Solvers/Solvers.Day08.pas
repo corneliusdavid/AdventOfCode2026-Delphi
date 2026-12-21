@@ -42,7 +42,7 @@ end;
 
 class function TSolverDay08.Description: string;
 begin
-  Result := 'Anticryptographic Password Generator';
+  Result := 'Decipher the Anticryptographic Password Generator';
 end;
 
 procedure TSolverDay08.InitPassValues;

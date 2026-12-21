@@ -39,7 +39,7 @@ end;
 
 class function TSolverDay11.Description: string;
 begin
-  Result := 'Location Finder';
+  Result := 'Find the ID/Location';
 end;
 
 function TSolverDay11.ConditionPasses(const Accumulator: Int64; const Condition: string): Boolean;

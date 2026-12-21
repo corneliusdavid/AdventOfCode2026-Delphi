@@ -36,7 +36,7 @@ end;
 
 class function TSolverDay02.Description: string;
 begin
-  Result := 'Waypoints';
+  Result := 'Navigate the Waypoints';
 end;
 
 class function TSolverDay02.Title: string;

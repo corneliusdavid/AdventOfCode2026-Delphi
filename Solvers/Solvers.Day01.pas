@@ -37,7 +37,7 @@ end;
 
 class function TSolverDay01.Description: string;
 begin
-  Result := 'Contraptions, Gizmos, and Apparatuses';
+  Result := 'Find Top 3 Contraptions, Gizmos, and Apparatuses';
 end;
 
 { One row per input line; SQL does the counting. }

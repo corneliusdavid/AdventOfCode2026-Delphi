@@ -36,7 +36,7 @@ end;
 
 class function TSolverDay03.Description: string;
 begin
-  Result := 'Tree Squares';
+  Result := 'Find Tree Squares';
 end;
 
 function TSolverDay03.IsSquare(const x, y, size: Integer): Boolean;

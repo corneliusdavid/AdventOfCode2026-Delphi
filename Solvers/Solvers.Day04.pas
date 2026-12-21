@@ -36,7 +36,7 @@ end;
 
 class function TSolverDay04.Description: string;
 begin
-  Result := 'Shortest Barcode Instructions';
+  Result := 'Write the Shortest Barcode Instructions';
 end;
 
 function TSolverDay04.CanRepeat(const ABarcode: string; const ASize: Integer): Boolean;

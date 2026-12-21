@@ -50,7 +50,7 @@ end;
 
 class function TSolverDay05.Description: string;
 begin
-  Result := 'Fancy Microwave Buttons';
+  Result := 'Calculate Possible Timings Using Fancy Microwave Buttons';
 end;
 
 function TSolverDay05.AddUniqueNums(const CurrValue: Integer): Boolean;
