@@ -32,7 +32,7 @@ uses
   System.Classes, System.SyncObjs, System.Diagnostics, System.Threading;
 
 const
-  MaxLogLines = 10000;  // per run, so a chatty loop can't bury the UI
+  MaxLogLines = 100000;  // per run, so a chatty loop can't bury the UI
 
 type
   TSolverRun = class(TInterfacedObject, ISolverRun)
