@@ -6,10 +6,17 @@ uses
   Solvers.Core, Solvers.Grid;
 
 type
+  // same order as Dirs4 in Solvers.Grid: clockwise from up
+  TDoor = (Up, Right, Down, Left);
+
+  // fewest steps from one door of a room to another, or NoRoute
+  TDoorSteps = array[TDoor, TDoor] of Int64;
+
   TRoom = record
     Name: Char;
     Template: TCharGrid;
     Pattern: TCharGrid;
+    TemplateRooms: TIntGrid;  // Template, with each name replaced by its index in RoomList
     procedure Clear;
   end;
 
@@ -25,19 +32,38 @@ type
     class function Description: string; override;
   private
     RoomList: TRoomList;
-    Warehouse: TCharGrid;
     procedure ReadRooms;
-    procedure BuildWarehouse;
-    function  GetCharGridRow(const ACharGrid: TCharGrid; const Row: Integer): string;
-    function  FindRoomTemplate(const RoomName: Char): TCharGrid;
-    function  FindRoomPattern(const RoomName: Char): TCharGrid;
-    procedure DisplayGrid(const AGrid: TCharGrid);
+    function  FindRoom(const RoomName: Char): Integer;
+    procedure LinkTemplates;
+    function  PatternSteps(const APattern: TCharGrid): TDoorSteps;
+    function  TemplateSteps(const ATemplate: TIntGrid; const ARoomSteps: TArray<TDoorSteps>): TDoorSteps;
   end;
 
 implementation
 
 uses
-  SysUtils, StrUtils;
+  SysUtils, StrUtils, System.Types, System.Generics.Collections;
+
+const
+  NoRoute = -1;
+  ExpansionCount = 8;
+
+{ The door in the middle of one side of a grid. }
+function MiddleOfSide(const ADoor: TDoor; const AWidth, AHeight: Integer): TPoint;
+begin
+  case ADoor of
+    TDoor.Up:    Result := Point(AWidth div 2, 0);
+    TDoor.Right: Result := Point(AWidth - 1, AHeight div 2);
+    TDoor.Down:  Result := Point(AWidth div 2, AHeight - 1);
+  else
+    Result := Point(0, AHeight div 2);
+  end;
+end;
+
+function OppositeDoor(const ADoor: TDoor): TDoor;
+begin
+  Result := TDoor((Ord(ADoor) + 2) mod 4);
+end;
 
 class function TSolverDay12.Day: Integer;
 begin
@@ -52,13 +78,6 @@ end;
 class function TSolverDay12.Description: string;
 begin
   Result := 'Expand Rooms on a Schematic, then';
-end;
-
-procedure TSolverDay12.DisplayGrid(const AGrid: TCharGrid);
-begin
-  var GridLines := CharGridToLines(AGrid);
-  for var line in GridLines do
-    Log(line);
 end;
 
 procedure TSolverDay12.ReadRooms;
@@ -126,95 +145,177 @@ begin
   Log('Read %d room templates', [Length(RoomList)]);
 end;
 
-function TSolverDay12.FindRoomPattern(const RoomName: Char): TCharGrid;
+function TSolverDay12.FindRoom(const RoomName: Char): Integer;
 begin
-  Result.Fill(' ');
+  for var i := 0 to High(RoomList) do
+    if RoomList[i].Name = RoomName then
+      Exit(i);
+  raise Exception.CreateFmt('Room "%s" not found', [RoomName]);
+end;
 
-  for var r in RoomList do begin
-    if r.Name = RoomName then begin
-      Result := r.Pattern.Clone;
-      Break;
-    end;
+procedure TSolverDay12.LinkTemplates;
+begin
+  for var i := 0 to High(RoomList) do begin
+    var Template := RoomList[i].Template;
+    var Linked := Template.SameSize<Integer>(0);
+    for var y := 0 to Template.Height-1 do
+      for var x := 0 to Template.Width-1 do
+        Linked[x, y] := FindRoom(Template[x, y]);
+    RoomList[i].TemplateRooms := Linked;
   end;
 end;
 
-function TSolverDay12.FindRoomTemplate(const RoomName: Char): TCharGrid;
+{ Steps between the four doors of a room deployed in mundane mode: a plain BFS from each door. }
+function TSolverDay12.PatternSteps(const APattern: TCharGrid): TDoorSteps;
 begin
-  Result.Fill(' ');
+  var Queue := TQueue<TPoint>.Create;
+  try
+    for var FromDoor := Low(TDoor) to High(TDoor) do begin
+      var Dist := APattern.SameSize<Integer>(NoRoute);
+      var Start := MiddleOfSide(FromDoor, APattern.Width, APattern.Height);
+      if APattern.At[Start] = '.' then begin
+        Dist.At[Start] := 0;
+        Queue.Enqueue(Start);
+      end;
 
-  for var r in RoomList do begin
-    if r.Name = RoomName then begin
-      Result := r.Template.Clone;
-      Break;
+      while Queue.Count > 0 do begin
+        var P := Queue.Dequeue;
+        for var Next in APattern.Neighbors4(P) do
+          if (APattern.At[Next] = '.') and (Dist.At[Next] = NoRoute) then begin
+            Dist.At[Next] := Dist.At[P] + 1;
+            Queue.Enqueue(Next);
+          end;
+      end;
+
+      for var ToDoor := Low(TDoor) to High(TDoor) do
+        Result[FromDoor, ToDoor] := Dist.At[MiddleOfSide(ToDoor, APattern.Width, APattern.Height)];
     end;
+  finally
+    Queue.Free;
   end;
 end;
 
-function TSolverDay12.GetCharGridRow(const ACharGrid: TCharGrid; const Row: Integer): string;
-begin
-  Result := EmptyStr;
-  for var x := 0 to ACharGrid.Width-1 do
-    Result := Result + ACharGrid[x, Row];
-end;
+{ Steps between the four sides of a template whose rooms have the given door-to-door steps.
 
-procedure TSolverDay12.BuildWarehouse;
+  A template has one outer door per room along each side, but in these puzzles only the middle one
+  leads to any other outer door; the rest are dead ends. That is what lets a room of any size be
+  described by four doors, so it is checked here instead of assumed.
+
+  The moves have different costs, so a door is queued again whenever a shorter way to it is found. }
+function TSolverDay12.TemplateSteps(const ATemplate: TIntGrid;
+  const ARoomSteps: TArray<TDoorSteps>): TDoorSteps;
+type
+  TNode = record
+    Room: TPoint;
+    Door: TDoor;
+  end;
+  TDoorDist = array[TDoor] of Int64;
 var
-  StartingTemplate: TCharGrid;
-  WarehouseTemplate: TCharGrid;
+  Queue: TQueue<TNode>;
+  Dist: TGrid<TDoorDist>;
+  Unvisited: TDoorDist;
+
+  procedure Reach(const ARoom: TPoint; const ADoor: TDoor; const ASteps: Int64);
+  begin
+    var Best := Dist.At[ARoom];
+    if (Best[ADoor] = NoRoute) or (ASteps < Best[ADoor]) then begin
+      Best[ADoor] := ASteps;
+      Dist.At[ARoom] := Best;
+      var Node: TNode;
+      Node.Room := ARoom;
+      Node.Door := ADoor;
+      Queue.Enqueue(Node);
+    end;
+  end;
+
+  function IsMiddle(const ARoom: TPoint; const ADoor: TDoor): Boolean;
+  begin
+    Result := ARoom = MiddleOfSide(ADoor, ATemplate.Width, ATemplate.Height);
+  end;
+
+  procedure SearchFrom(const AStart: TPoint; const AFromDoor: TDoor);
+  begin
+    Dist.Fill(Unvisited);
+    Reach(AStart, AFromDoor, 0);
+    while Queue.Count > 0 do begin
+      var Node := Queue.Dequeue;
+      var Steps := Dist.At[Node.Room][Node.Door];
+
+      // through this room to its other doors
+      var RoomIdx := ATemplate.At[Node.Room];
+      for var Door := Low(TDoor) to High(TDoor) do
+        if (Door <> Node.Door) and (ARoomSteps[RoomIdx][Node.Door, Door] <> NoRoute) then
+          Reach(Node.Room, Door, Steps + ARoomSteps[RoomIdx][Node.Door, Door]);
+
+      // one step through this door into the next room
+      var NextRoom := Node.Room + Dirs4[Ord(Node.Door)];
+      if ATemplate.InBounds(NextRoom) then
+        Reach(NextRoom, OppositeDoor(Node.Door), Steps + 1)
+      else if not ((Node.Room = AStart) and (Node.Door = AFromDoor)) then begin
+        // reached another outer door
+        if not (IsMiddle(AStart, AFromDoor) and IsMiddle(Node.Room, Node.Door)) then
+          raise Exception.Create('A template has a route through a door that is not in the middle');
+        Result[AFromDoor, Node.Door] := Steps;
+      end;
+    end;
+  end;
+
 begin
-  // starting template
-  StartingTemplate := FindRoomTemplate('T');
-  if StartingTemplate.Cells[0,0] = ' ' then
-    raise Exception.Create('Starting template (Room "T") not found.');
-
-  Log('Starting Template:');
-  DisplayGrid(StartingTemplate);
-
-  // build one recursive template from the starting template
-  WarehouseTemplate := TCharGrid.Create(Sqr(StartingTemplate.Width),
-                                        Sqr(StartingTemplate.Height), ' ');
-  for var y := 0 to StartingTemplate.Height-1 do begin
-    for var x := 0 to StartingTemplate.Width-1 do begin
-      var NextTemplate := FindRoomTemplate(StartingTemplate.Cells[x,y]);
-      for var ty := 0 to NextTemplate.Height-1 do begin
-        for var tx := 0 to NextTemplate.Width-1 do begin
-          WarehouseTemplate.Cells[x*NextTemplate.Width+tx, y*NextTemplate.Height+ty] :=
-                    NextTemplate.Cells[tx,ty];
-        end;
-      end;
-    end;
+  for var Door := Low(TDoor) to High(TDoor) do begin
+    Unvisited[Door] := NoRoute;
+    for var ToDoor := Low(TDoor) to High(TDoor) do
+      Result[Door, ToDoor] := NoRoute;
+    Result[Door, Door] := 0;
   end;
 
-  Log('Expanded Template:');
-  DisplayGrid(WarehouseTemplate);
-
-  // build the actual warehouse map from the warehouse template
-  Warehouse := TCharGrid.Create(WarehouseTemplate.Width * StartingTemplate.Width,
-                                WarehouseTemplate.Height * StartingTemplate.Height, ' ');
-  for var y := 0 to WarehouseTemplate.Height-1 do begin
-    for var x := 0 to WarehouseTemplate.Width-1 do begin
-      var NextTemplate := FindRoomPattern(WarehouseTemplate.Cells[x,y]);
-      for var ty := 0 to NextTemplate.Height-1 do begin
-        for var tx := 0 to NextTemplate.Width-1 do
-          Warehouse.Cells[x*NextTemplate.Width+tx, y*NextTemplate.Height+ty] := NextTemplate.Cells[tx,ty];
-      end;
+  Dist := ATemplate.SameSize<TDoorDist>(Unvisited);
+  Queue := TQueue<TNode>.Create;
+  try
+    for var x := 0 to ATemplate.Width-1 do begin
+      SearchFrom(Point(x, 0), TDoor.Up);
+      SearchFrom(Point(x, ATemplate.Height-1), TDoor.Down);
     end;
-  end;
-
-  if Warehouse.Width < 500 then begin
-    Log('Complete Warehouse Map:');
-    DisplayGrid(Warehouse);
+    for var y := 0 to ATemplate.Height-1 do begin
+      SearchFrom(Point(0, y), TDoor.Left);
+      SearchFrom(Point(ATemplate.Width-1, y), TDoor.Right);
+    end;
+  finally
+    Queue.Free;
   end;
 end;
 
+{ The full map is far too big to draw (trillions of tiles on a side), so this never builds it.
+  It works out the steps between each room's doors, then uses those to get the same thing for
+  rooms made of rooms, one expansion at a time. }
 function TSolverDay12.Part1: string;
 begin
   SetLength(RoomList, 0);
   try
     ReadRooms;
-    BuildWarehouse;
+    LinkTemplates;
+    var StartRoom := FindRoom('T');
 
-    Result := 'not finished';
+    var RoomSteps: TArray<TDoorSteps>;
+    SetLength(RoomSteps, Length(RoomList));
+    for var i := 0 to High(RoomList) do
+      RoomSteps[i] := PatternSteps(RoomList[i].Pattern);
+
+    // pass 0 is the starting template itself, before any expansion
+    for var Expansion := 0 to ExpansionCount do begin
+      var Expanded: TArray<TDoorSteps>;
+      SetLength(Expanded, Length(RoomList));
+      for var i := 0 to High(RoomList) do begin
+        CheckCanceled;
+        Expanded[i] := TemplateSteps(RoomList[i].TemplateRooms, RoomSteps);
+      end;
+      RoomSteps := Copy(Expanded);
+      Log('After %d expansions: %d steps', [Expansion, RoomSteps[StartRoom][TDoor.Left, TDoor.Right]]);
+    end;
+
+    var Steps := RoomSteps[StartRoom][TDoor.Left, TDoor.Right];
+    if Steps = NoRoute then
+      raise Exception.Create('No route from the left side to the right side');
+    Result := Steps.ToString;
   finally
     SetLength(RoomList, 0);
   end;
