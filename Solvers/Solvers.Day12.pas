@@ -8,8 +8,8 @@ uses
 type
   TRoom = record
     Name: Char;
-    Template: TGrid<Char>;
-    Pattern: TGrid<Char>;
+    Template: TCharGrid;
+    Pattern: TCharGrid;
     procedure Clear;
   end;
 
@@ -25,7 +25,13 @@ type
     class function Description: string; override;
   private
     RoomList: TRoomList;
+    Warehouse: TCharGrid;
     procedure ReadRooms;
+    procedure BuildWarehouse;
+    function  GetCharGridRow(const ACharGrid: TCharGrid; const Row: Integer): string;
+    function  FindRoomTemplate(const RoomName: Char): TCharGrid;
+    function  FindRoomPattern(const RoomName: Char): TCharGrid;
+    procedure DisplayGrid(const AGrid: TCharGrid);
   end;
 
 implementation
@@ -46,6 +52,13 @@ end;
 class function TSolverDay12.Description: string;
 begin
   Result := 'Expand Rooms on a Schematic, then';
+end;
+
+procedure TSolverDay12.DisplayGrid(const AGrid: TCharGrid);
+begin
+  var GridLines := CharGridToLines(AGrid);
+  for var line in GridLines do
+    Log(line);
 end;
 
 procedure TSolverDay12.ReadRooms;
@@ -113,15 +126,97 @@ begin
   Log('Read %d room templates', [Length(RoomList)]);
 end;
 
+function TSolverDay12.FindRoomPattern(const RoomName: Char): TCharGrid;
+begin
+  Result.Fill(' ');
+
+  for var r in RoomList do begin
+    if r.Name = RoomName then begin
+      Result := r.Pattern.Clone;
+      Break;
+    end;
+  end;
+end;
+
+function TSolverDay12.FindRoomTemplate(const RoomName: Char): TCharGrid;
+begin
+  Result.Fill(' ');
+
+  for var r in RoomList do begin
+    if r.Name = RoomName then begin
+      Result := r.Template.Clone;
+      Break;
+    end;
+  end;
+end;
+
+function TSolverDay12.GetCharGridRow(const ACharGrid: TCharGrid; const Row: Integer): string;
+begin
+  Result := EmptyStr;
+  for var x := 0 to ACharGrid.Width-1 do
+    Result := Result + ACharGrid[x, Row];
+end;
+
+procedure TSolverDay12.BuildWarehouse;
+var
+  StartingTemplate: TCharGrid;
+  WarehouseTemplate: TCharGrid;
+begin
+  // starting template
+  StartingTemplate := FindRoomTemplate('T');
+  if StartingTemplate.Cells[0,0] = ' ' then
+    raise Exception.Create('Starting template (Room "T") not found.');
+
+  Log('Starting Template:');
+  DisplayGrid(StartingTemplate);
+
+  // build one recursive template from the starting template
+  WarehouseTemplate := TCharGrid.Create(Sqr(StartingTemplate.Width),
+                                        Sqr(StartingTemplate.Height), ' ');
+  for var y := 0 to StartingTemplate.Height-1 do begin
+    for var x := 0 to StartingTemplate.Width-1 do begin
+      var NextTemplate := FindRoomTemplate(StartingTemplate.Cells[x,y]);
+      for var ty := 0 to NextTemplate.Height-1 do begin
+        for var tx := 0 to NextTemplate.Width-1 do begin
+          WarehouseTemplate.Cells[x*NextTemplate.Width+tx, y*NextTemplate.Height+ty] :=
+                    NextTemplate.Cells[tx,ty];
+        end;
+      end;
+    end;
+  end;
+
+  Log('Expanded Template:');
+  DisplayGrid(WarehouseTemplate);
+
+  // build the actual warehouse map from the warehouse template
+  Warehouse := TCharGrid.Create(WarehouseTemplate.Width * StartingTemplate.Width,
+                                WarehouseTemplate.Height * StartingTemplate.Height, ' ');
+  for var y := 0 to WarehouseTemplate.Height-1 do begin
+    for var x := 0 to WarehouseTemplate.Width-1 do begin
+      var NextTemplate := FindRoomPattern(WarehouseTemplate.Cells[x,y]);
+      for var ty := 0 to NextTemplate.Height-1 do begin
+        for var tx := 0 to NextTemplate.Width-1 do
+          Warehouse.Cells[x*NextTemplate.Width+tx, y*NextTemplate.Height+ty] := NextTemplate.Cells[tx,ty];
+      end;
+    end;
+  end;
+
+  if Warehouse.Width < 500 then begin
+    Log('Complete Warehouse Map:');
+    DisplayGrid(Warehouse);
+  end;
+end;
+
 function TSolverDay12.Part1: string;
 begin
   SetLength(RoomList, 0);
   try
     ReadRooms;
+    BuildWarehouse;
 
     Result := 'not finished';
   finally
-  SetLength(RoomList, 0);
+    SetLength(RoomList, 0);
   end;
 end;
 
@@ -132,7 +227,7 @@ begin
 
     Result := 'not finished';
   finally
-  SetLength(RoomList, 0);
+    SetLength(RoomList, 0);
   end;
 end;
 
